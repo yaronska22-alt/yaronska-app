@@ -1331,6 +1331,10 @@ function placeCalc(){
   if(CALC.ready&&CUR&&CALC.forId!==CUR.id&&!CALC.busy)calcLoad();
 }
 window.addEventListener('resize',()=>{if(CALC.frame)placeCalc()});
+// La Calculadora va flotando sobre su hueco: si algo de arriba crece o encoge después (registro de cambios, desplegables…), se recoloca para no taparlo
+function calcPos(){const w=document.getElementById('calcWrap'),slot=document.getElementById('calcSlot');if(!w||!slot||w.hidden||CALC.full)return;const r=slot.getBoundingClientRect();w.style.top=(r.top+window.scrollY)+'px';w.style.left=(r.left+window.scrollX)+'px';w.style.width=r.width+'px'}
+try{const ro=new ResizeObserver(calcPos);ro.observe(document.body);['app','coach'].forEach(i=>{const x=document.getElementById(i);if(x)ro.observe(x)})}catch(e){}
+document.addEventListener('toggle',()=>calcPos(),true);
 function calcFull(on){CALC.full=on;const w=calcWrap();w.classList.toggle('full',on);document.body.classList.toggle('noscroll',on);if(!on){setTimeout(placeCalc)}else placeCalc()}
 function calcPost(m){CALC.frame.contentWindow.postMessage(Object.assign({ys:true},m),location.origin)}
 function ageOf(nac){if(!nac)return null;return Math.floor((new Date()-new Date(nac+'T12:00'))/31557600000)}

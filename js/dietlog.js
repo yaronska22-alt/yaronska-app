@@ -78,41 +78,56 @@ function dlFilter(f){DL.f=f;dlPaint()}
 
 function dlQty(q,u){return q==null?'—':(dlNum(q)+(u&&u!=='ud'?' '+u:u==='ud'?' ud':''))}
 function dlLine(c){
-  const where=`${DL_MEAL[c.m]||c.m} › ${DL_GRP[c.g]||c.g}`;
-  if(c.add)return `<li class="dl-add"><span class="dl-w">${esc(where)}</span> ➕ <b>${esc(c.n)}</b> ${esc(dlQty(c.b,c.u))}</li>`;
-  if(c.del)return `<li class="dl-del"><span class="dl-w">${esc(where)}</span> ➖ <b>${esc(c.n)}</b> <s>${esc(dlQty(c.a,c.u))}</s></li>`;
+  const q=x=>x==null?'':' '+esc(dlQty(x,c.u));
+  if(c.add)return `<li class="dl-add">➕ <b>${esc(c.n)}</b>${q(c.b)}</li>`;
+  if(c.del)return `<li class="dl-del">➖ <s>${esc(c.n)}${q(c.a)}</s></li>`;
   const dd=(c.b||0)-(c.a||0),pct=c.a?Math.round(dd/c.a*100):null;
-  return `<li class="${dd>0?'dl-up':'dl-down'}"><span class="dl-w">${esc(where)}</span> <b>${esc(c.n)}</b> ${esc(dlQty(c.a,c.u))} → ${esc(dlQty(c.b,c.u))} <span class="dl-d">${dd>0?'▲ +':'▼ '}${dlNum(dd)}${c.u&&c.u!=='ud'?' '+c.u:''}${pct!=null?` (${pct>0?'+':''}${pct}%)`:''}</span></li>`;
+  return `<li class="${dd>0?'dl-up':'dl-down'}"><b>${esc(c.n)}</b> ${esc(dlQty(c.a,c.u))} → ${esc(dlQty(c.b,c.u))} <span class="dl-d">${dd>0?'▲ +':'▼ '}${dlNum(dd)}${c.u&&c.u!=='ud'?' '+c.u:''}${pct!=null?` (${pct>0?'+':''}${pct}%)`:''}</span></li>`;
 }
+// Planes antiguos solo guardaban kcal (macros a 0): ahí no se comparan los macros
+function dlHasM(v){return !!v&&!!(v.p||v.ch||v.f)}
 function dlTotTxt(a,b){
-  if(!b)return '';const f=(v,k)=>Math.round(v[k]);
-  if(!a)return `${f(b,'kcal')} kcal · P ${f(b,'p')} · H ${f(b,'ch')} · G ${f(b,'f')}`;
-  const d=k=>{const x=f(b,k)-f(a,k);return x?` <span class="${x>0?'dl-upt':'dl-downt'}">(${x>0?'+':''}${x})</span>`:''};
-  return `${f(b,'kcal')} kcal${d('kcal')} · P ${f(b,'p')}${d('p')} · H ${f(b,'ch')}${d('ch')} · G ${f(b,'f')}${d('f')}`;
+  if(!b)return '';const f=(v,k)=>Math.round(v[k]||0);
+  const K=a?`${f(a,'kcal')} → <b>${f(b,'kcal')} kcal</b>`:`<b>${f(b,'kcal')} kcal</b>`;
+  if(!dlHasM(b))return K;
+  const mac=(l,k)=>{const x=dlHasM(a)?f(b,k)-f(a,k):0;return `${l} ${f(b,k)} g${x?` <span class="${x>0?'dl-upt':'dl-downt'}">(${x>0?'+':''}${x})</span>`:''}`};
+  return `${K} <span class="dl-mac">${mac('Proteína','p')} · ${mac('Hidratos','ch')} · ${mac('Grasa','f')}</span>`;
 }
-function dlMealK(e){
-  // kcal por comida que han cambiado (solo entrenador)
-  return (e.k||[]).map(x=>{const a=x.a&&x.a.T&&Math.round(x.a.T.kcal),b=x.b&&x.b.T&&Math.round(x.b.T.kcal);if(a==null||b==null||a===b)return '';
-    const d=b-a;return `<span class="chip ${d>0?'dl-upc':'dl-downc'}">${esc(DL_MEAL[x.m])} ${a}→${b} (${d>0?'+':''}${d})</span>`}).filter(Boolean).join('');
+// kcal de una comida; null = no estaba en ese plan
+function dlMK(x,m,s,d){const r=(x||[]).find(y=>y.m===m);const v=r&&r[s];const t=v&&v[d];return t&&t.kcal!=null?Math.round(t.kcal):null}
+function dlMealK(e,d){
+  return DL_ORDER.map(m=>{const a=dlMK(e.k,m,'a',d),b=dlMK(e.k,m,'b',d);if(a==null||b==null||a===b)return '';
+    const x=b-a;return `<span class="chip ${x>0?'dl-upc':'dl-downc'}">${esc(DL_MEAL[m])} ${a} → ${b} (${x>0?'+':''}${x})</span>`}).filter(Boolean).join('');
 }
+function dlDelta(lbl,a,b){
+  const x=Math.round(b.kcal)-Math.round(a.kcal);
+  return `<div class="dl-big ${x>0?'up':x<0?'down':''}"><small>${lbl}</small><b>${x>0?'▲ +'+x:x<0?'▼ −'+(-x):'＝ 0'} kcal</b></div>`;
+}
+let DL_OPEN=new Set();
+function dlTog(el,id){calcPos();if(DL.f!=='all')return;el.open?DL_OPEN.add(id):DL_OPEN.delete(id)}
 function dlEntry(e){
   const d=e.data||{};const f=DL.f;
   const dt=new Date(e.at);const when=dt.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})+' · '+dt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-  if(d.src==='kcal'){if(f!=='all')return '';return `<div class="dl-e"><div class="dl-h"><b>${esc(when)}</b><span class="chip">Plan automático</span><button class="btn ghost sm" type="button" onclick="dlDel(${e.id})" aria-label="Borrar">✕</button></div>
-    <ul class="dl-l"><li class="${(d.kb||0)>(d.ka||0)?'dl-up':'dl-down'}">Kcal del plan: ${d.ka||'—'} → <b>${d.kb}</b></li></ul>${d.nota?`<p class="dl-n">📝 ${esc(d.nota)}</p>`:''}</div>`}
+  const del=`<button class="btn ghost sm" type="button" onclick="dlDel(${e.id})" aria-label="Borrar">✕</button>`;
+  if(d.src==='kcal'){if(f!=='all')return '';return `<div class="dl-e"><div class="dl-h"><b>${esc(when)}</b><span class="chip">Plan automático</span>${del}</div>
+    ${d.ka?`<div class="dl-bigs">${dlDelta('Plan',{kcal:d.ka},{kcal:d.kb})}</div>`:''}<div class="dl-t">${d.ka?d.ka+' → ':''}<b>${d.kb} kcal</b></div>${d.nota?`<p class="dl-n">📝 ${esc(d.nota)}</p>`:''}</div>`}
   const ch=(d.ch||[]).filter(c=>f==='all'||c.m===f);
   if(f!=='all'&&!ch.length)return '';
-  const by={T:[],R:[]};ch.forEach(c=>(by[c.d]||by.T).push(c));
-  const sec=(k,lbl)=>by[k].length?`<div class="dl-s">${lbl}</div><ul class="dl-l">${by[k].sort((a,b)=>DL_ORDER.indexOf(a.m)-DL_ORDER.indexOf(b.m)).map(dlLine).join('')}</ul>`:'';
-  const tt=d.tot||{};
-  const hasR=tt.bR||tt.aR;
-  return `<div class="dl-e"><div class="dl-h"><b>${esc(when)}</b>${d.first?'<span class="chip">Primer plan</span>':''}${d.same?'<span class="chip">Sin cambios en cantidades</span>':''}${d.first?'':`<span class="dl-c">${(d.ch||[]).length} cambio${(d.ch||[]).length===1?'':'s'}</span>`}<button class="btn ghost sm" type="button" onclick="dlDel(${e.id})" aria-label="Borrar">✕</button></div>
-    ${tt.bT?`<div class="dl-t"><span class="lbl">Entreno</span> ${dlTotTxt(tt.aT,tt.bT)}</div>`:''}
-    ${hasR&&tt.bR?`<div class="dl-t"><span class="lbl">Sin entreno</span> ${dlTotTxt(tt.aR,tt.bR)}</div>`:''}
-    ${f==='all'?`<div class="dl-k">${dlMealK(d)}</div>`:''}
+  const tt=d.tot||{};const hasR=!!tt.bR;const lT=hasR?'Días de entreno':'Todos los días';
+  // agrupado: día › comida › grupo
+  const sec=(k,lbl)=>{const L=ch.filter(c=>(c.d==='R'?'R':'T')===k);if(!L.length)return '';
+    return `<div class="dl-s">${lbl}</div>`+DL_ORDER.filter(m=>L.some(c=>c.m===m)).map(m=>{const M=L.filter(c=>c.m===m);
+      return `<div class="dl-m"><b>${DL_MEAL[m]}</b>${[...new Set(M.map(c=>c.g))].map(g=>`<div class="dl-g">${esc(DL_GRP[g]||g)}</div><ul class="dl-l">${M.filter(c=>c.g===g).map(dlLine).join('')}</ul>`).join('')}</div>`}).join('')};
+  const mT=f==='all'?dlMealK(d,'T'):'',mR=f==='all'&&hasR?dlMealK(d,'R'):'';
+  const row=(lbl,a,b,m)=>b?`<div class="dl-t"><span class="dl-lb">${lbl}</span>${dlTotTxt(a,b)}</div>${m?`<div class="dl-k">${m}</div>`:''}`:'';
+  const big=(tt.aT&&tt.bT?dlDelta(lT,tt.aT,tt.bT):'')+(tt.aR&&tt.bR?dlDelta('Días sin entreno',tt.aR,tt.bR):'');
+  const n=ch.length;const open=f!=='all'||DL_OPEN.has(e.id);
+  return `<div class="dl-e"><div class="dl-h"><b>${esc(when)}</b>${d.first?'<span class="chip">Primer plan</span>':''}${d.same?'<span class="chip">Sin cambios en cantidades</span>':''}${del}</div>
+    ${big?`<div class="dl-bigs">${big}</div>`:''}
+    ${row(lT,tt.aT,tt.bT,mT)}${hasR?row('Días sin entreno',tt.aR,tt.bR,mR):''}
     ${d.rNote==='on'?'<p class="dl-n">🔀 Activados los días sin entreno (comparado con el plan anterior)</p>':d.rNote==='off'?'<p class="dl-n">🔀 Quitados los días sin entreno: mismo plan todos los días</p>':''}
-    ${d.first?'':sec('T',hasR?'Días de entreno':'Todos los días')+sec('R','Días sin entreno')}
-    ${d.nota?`<p class="dl-n">📝 ${esc(d.nota)}</p>`:''}</div>`;
+    ${d.nota?`<p class="dl-n">📝 ${esc(d.nota)}</p>`:''}
+    ${d.first||!n?'':`<details class="dl-det" ${open?'open':''} ontoggle="dlTog(this,${e.id})"><summary>Ver ${n===1?'el cambio':'los '+n+' cambios'} de alimentos</summary>${sec('T',lT)+sec('R','Días sin entreno')}</details>`}</div>`;
 }
 // Acumulado: kcal por comida del primer plan registrado frente al último (día de entreno)
 function dlAcum(){
@@ -134,6 +149,7 @@ function dlPaint(){
   const chips=[['all','Todo'],...DL_ORDER.map(m=>[m,DL_MEAL[m]])].map(([k,l])=>`<button type="button" class="chip${DL.f===k?' on':''}" onclick="dlFilter('${k}')">${l}</button>`).join('');
   const body=DL.list.map(dlEntry).filter(Boolean).join('');
   box.innerHTML=DL.list.length?`${dlAcum()}<div class="row dl-f">${chips}</div>${body||'<p class="small muted">Sin cambios en esta comida.</p>'}`:'<p class="small muted">Todavía no hay cambios registrados. Se apuntan solos cada vez que pulsas «Enviar plan a la app».</p>';
+  calcPos();
 }
 function dlPanel(){
   setTimeout(dlLoad,0);
