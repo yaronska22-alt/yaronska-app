@@ -1223,9 +1223,41 @@ function cSes(){
     const tOf=(st,si)=>st.t!==undefined?st.t:(planH[st.i??si]||{}).t||'';
     return `<div class="panel"><div class="sec-h"><b style="font-size:15px">${esc(n)} ${blk}</b><span class="exst ${st}">${st==='ok'?`✅ Hecho · ${h.sets.length} series`:st==='nota'?'⚠️ Sin series · solo nota':se.pend?'🕓 Pendiente':'⚪ No hecho'}${extra?' · fuera de su rutina':''}</span></div>${h.sub?`<div class="cnote">🔄 <b>Cambio:</b> hizo este ejercicio en lugar de <b>${esc(h.sub)}</b> (máquina ocupada u otro motivo)</div>`:''}${h.nota?`<div class="cnote">💬 <b>Nota del cliente:</b> ${esc(h.nota)}</div>`:''}
     ${!h.sets.length?'':`<div class="tbl-w"><table><thead><tr><th>Serie</th><th>Tipo</th><th>Pautado</th><th>Kg</th><th>Reps</th><th>RIR real</th></tr></thead><tbody>${h.sets.map((st,si)=>{const pl=planH[st.i??si]||{};return `<tr><td>${(st.i??si)+1}</td><td>${setTag(tOf(st,si))||'<span class="muted">Normal</span>'}</td><td class="small muted">${esc([pl.reps,pl.rpe].filter(Boolean).join(' · '))}</td>${['kg','reps','rir'].map(f=>`<td><input id="sx-${k}-${si}-${f}" value="${f==='rir'&&st.fail?'Fallo':String(st[f]??'').replace('.',',')}" inputmode="decimal" ${inS} onchange="editSet('${nm}',${hi},${si},'${f}',this.value)" aria-label="${f} serie ${si+1}"></td>`).join('')}</tr>`}).join('')}</tbody></table></div>`}
+    ${mejoraHTML(n,h)}
     <span class="lbl" style="margin-top:4px">Pautar próximo entreno${nx.ts?` <span class="pfrom">✓ pautado${nx.from?' · lo ve desde el '+new Date(nx.from+'T12:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}):' · ya visible'}</span>`:''}</span>
     ${pTargetHTML(n,h,T)}${pautaHTML(n,k,nm,plan,h,nx,re,inS)}</div>`}).join('')}`;
 }
+// ---- cuánto está mejorando en ESE ejercicio (encima de la pauta): frente a la sesión anterior, desde que empezó y su tendencia
+function mejoraHTML(n,h){
+  const ok=x=>(x.sets||[]).some(s=>s.reps>0);const all=(S.hist[n]||[]).filter(ok).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  let H=all;const ix=all.indexOf(h);if(ix>=0)H=all.slice(0,ix+1);else if(h.date)H=all.filter(x=>x.date<=h.date);
+  if(!H.length)return `<div class="mej"><span class="small muted">📈 Progreso: todavía no tiene entrenos de este ejercicio.</span></div>`;
+  const bw=!H.some(x=>x.sets.some(s=>s.kg>0));const val=s=>bw?s.reps:(s.kg>0?e1rm(s):0);
+  const S_=x=>x.sets.filter(s=>s.reps>0);const top=x=>S_(x).reduce((b,s)=>val(s)>val(b)?s:b);
+  const kg=v=>nf(v,1).replace(',0','');const st=s=>s.kg>0?`${kg(s.kg)} kg × ${s.reps}`:`${s.reps} reps`;
+  const vol=x=>S_(x).reduce((a,s)=>a+(bw?s.reps:(s.kg>0?s.kg:0)*s.reps),0);
+  const rir=x=>{const r=S_(x).filter(s=>s.rir!=null);return r.length?r.reduce((a,s)=>a+s.rir,0)/r.length:null};
+  const fd=x=>new Date(x+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+  const V=H.map(x=>val(top(x)));const c=H[H.length-1],now=V[V.length-1];
+  const sets=x=>S_(x).map(s=>st(s)+(s.fail?' · fallo':s.rir!=null?' · RIR '+kg(s.rir):'')).join('<br>');
+  if(H.length<2)return `<div class="mej"><div class="mej-h"><span class="lbl">📈 Progreso</span><span class="mej-st">Primera vez (${fd(c.date)})</span></div><span class="small">Mejor serie: <b>${st(top(c))}</b>. Con el próximo entreno verás si mejora.</span></div>`;
+  // anterior: la última del mismo día de rutina; si no hay (p. ej. lo moviste de día), la última que hizo
+  const B=H.slice(0,-1);const pv=[...B].reverse().find(x=>x.day===c.day)||B[B.length-1];const f=H[0];
+  const pc=(a,b)=>a>0?(b-a)/a*100:null;const cls=x=>x==null||Math.abs(x)<.05?'eq':x>0?'up':'dn';
+  const sg=x=>(x>0?'+':x<0?'−':'')+nf(Math.abs(x),1).replace(',0','');const P=x=>x==null?'—':sg(x)+' %';
+  const pp=pc(val(top(pv)),now),pf=pc(V[0],now);
+  // tendencia: sesiones seguidas sin superar su mejor marca
+  const mx=Math.max(...V);let bi=V.findIndex(v=>v>=mx-1e-6);const sin=V.length-1-bi;
+  const s=sin>=3?['dn',`⏸ Estancado: ${sin} sesiones sin superar su mejor marca`]:pp==null?['eq','Sin kg para comparar']:pp>.5?['up',bi===V.length-1?'🏆 Mejorando: su mejor marca':'▲ Mejorando']:pp<-.5?['dn','▼ Por debajo de la anterior']:['eq','＝ Igual que la anterior'];
+  const ra=rir(pv),rb=rir(c);const dv=pc(vol(pv),vol(c));const un=bw?'reps':'kg';
+  const box=(t,b,x,sm)=>`<div class="mej-b"><small>${t}</small><b class="${cls(x)}">${b}</b><small>${sm}</small></div>`;
+  return `<div class="mej"><div class="mej-h"><span class="lbl">📈 Progreso${ix>=0?'':' · último '+fd(c.date)}</span><span class="mej-st ${s[0]}">${s[1]}</span></div>
+    <div class="mej-g">
+    ${box(bw?'Reps (mejor serie) vs anterior':'Fuerza vs anterior',P(pp),pp,`${fd(pv.date)}: ${st(top(pv))} → <b>${st(top(c))}</b>`)}
+    ${box(bw?'Reps desde que empezó':'Fuerza desde que empezó',P(pf),pf,`${fd(f.date)}: ${st(top(f))} · ${H.length} sesiones`)}
+    ${box(bw?'Reps totales vs anterior':'Volumen vs anterior',P(dv),dv,`${nf(vol(pv),0)} → <b>${nf(vol(c),0)} ${un}</b> · ${S_(pv).length} → ${S_(c).length} series`)}
+    ${ra!=null&&rb!=null?`<div class="mej-b"><small>RIR medio</small><b>${kg(ra)} → ${kg(rb)}</b><small>${rb<ra-.25?'más cerca del fallo':rb>ra+.25?'con más margen':'mismo esfuerzo'}</small></div>`:''}</div>
+    <details class="mej-d"><summary>Ver sus últimas sesiones</summary><div class="tbl-w"><table><thead><tr><th>Fecha</th><th>Series</th>${bw?'':'<th>1RM est.</th>'}<th>Cambio</th></tr></thead><tbody>${H.map((x,i)=>({x,i})).slice(-6).reverse().map(({x,i})=>{const d=i?pc(V[i-1],V[i]):null;return `<tr><td>${fd(x.date)}<br><small class="muted">${esc((x.day||'').split('·')[0].trim())}</small></td><td>${sets(x)}</td>${bw?'':`<td>${V[i]?kg(V[i])+' kg':'—'}</td>`}<td class="mej-c ${cls(d)}">${i?P(d):'—'}</td></tr>`}).join('')}</tbody></table></div></details></div>`}
 function editSet(n,hi,si,f,v){const x=parseFloat(String(v).replace(',','.'));const st=S.hist[n][hi].sets[si];if(f==='rir'){if(isFail(v)){st.rir=0;st.fail=true}else{delete st.fail;st.rir=isNaN(x)?null:x}}else st[f]=isNaN(x)?null:x;save();toast('Corregido')}
 // ---- pauta por series: siempre serie a serie, con tipo de serie (normal, top set, back-off…) y nº de series editable
 let PDRAFT={};
