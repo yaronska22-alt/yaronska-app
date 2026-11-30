@@ -439,6 +439,9 @@ const VAR=()=>S.planCalc?(dayType==='R'&&S.planCalc.R?S.planCalc.R:S.planCalc.T)
 const PLAN=()=>VAR().plan;
 function optMeal(m,t){if(!m||(!m.options.length&&!m.note))return '';
   return `<section class="sec-h"><h2>${esc(t)}</h2></section>${m.options.length?`<div class="hscroll">${m.options.map(b=>`<article class="bfc"><h3>${esc(b.name)}</h3><ul>${b.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${b.notes?`<p class="small muted" style="margin:6px 0 0">${esc(b.notes)}</p>`:''}</article>`).join('')}</div>`:''}${m.note?`<div class="band">${esc(m.note)}</div>`:''}`}
+// Total de una ensalada: suma los gramos de sus ingredientes ("80 g Lechuga + 80 g Tomate" → 160 g); lo que va por unidades se añade detrás
+function salTot(txt){let g=0,n=0;const r=[];String(txt||'').split(' + ').map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=/^(\d+(?:[.,]\d+)?)\s*(g|gr)\s/i.exec(x);if(m){g+=parseFloat(m[1].replace(',','.'));n++}else if(/^\d/.test(x))r.push(x)});
+  return n?`<span class="saltot">Total: ${String(Math.round(g*10)/10).replace('.',',')} g${r.length?' + '+esc(r.join(' + ')):''}</span>`:''}
 function vPlan(){
   const P=PLAN(),m=P[meal];const list=arr=>`<div class="opts">${arr.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
   return `<section class="sec-h"><h2>Desayunos</h2><span class="dtag">${dayType==='R'?'Descanso':'Entreno'}</span></section>
@@ -452,7 +455,7 @@ function vPlan(){
   <div class="macro"><div class="macro-h"><span class="pill p-fat">Grasa</span></div>${list(m.fat)}</div>
   <div class="macro"><div class="macro-h"><span class="pill p-carb">Hidratos</span></div>${list(m.carb)}</div>
   ${(()=>{const V=(m.vegs||[]).filter(x=>!/^ensalada[^:]*:/i.test(x)),SAL=(m.vegs||[]).filter(x=>/^ensalada[^:]*:/i.test(x));
-    return `<div class="band"><b style="color:var(--ok)">Añade siempre verdura</b>${esc(V.length?V.join(' · '):m.veg||'Verdura al gusto')}</div>${SAL.length?`<div class="macro"><div class="macro-h"><span class="pill p-veg">🥗 O una ensalada</span></div><div class="opts">${SAL.map(t=>{const i=t.indexOf(':');return `<div><b>${esc(t.slice(0,i))}</b><br><small class="muted">${esc(t.slice(i+1).trim())}</small></div>`}).join('')}</div></div>`:''}`})()}
+    return `<div class="band"><b style="color:var(--ok)">Añade siempre verdura</b>${esc(V.length?V.join(' · '):m.veg||'Verdura al gusto')}</div>${SAL.length?`<div class="macro"><div class="macro-h"><span class="pill p-veg">🥗 O una ensalada</span></div><div class="opts">${SAL.map(t=>{const i=t.indexOf(':');return `<div><b>${esc(t.slice(0,i))}</b><br><small class="muted">${esc(t.slice(i+1).trim())}</small>${salTot(t.slice(i+1))}</div>`}).join('')}</div></div>`:''}`})()}
   ${m.fruit&&m.fruit.length?`<div class="band fruit"><b class="y">Postre · fruta a elegir</b>${esc(m.fruit.join(' · '))}</div>`:''}`;
 }
 // ---- Recetario: 49 recetas Yaronska + recetario ampliado (data/recetas.json) con cantidades según su plan

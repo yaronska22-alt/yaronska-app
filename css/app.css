@@ -958,3 +958,4 @@ details>summary{cursor:pointer;padding:6px 0}
 .dl-m{margin-top:8px;padding:8px 10px;background:var(--surface-2);border-radius:8px}
 .dl-g{font-size:11.5px;color:var(--muted);margin-top:6px}.dl-l li{overflow-wrap:anywhere}
 .dl-acc{overflow-x:auto}
+.saltot{display:block;margin-top:4px;font-weight:700;font-size:13px;color:var(--ok)}
