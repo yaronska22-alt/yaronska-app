@@ -1892,7 +1892,18 @@ const FOODS = [
 {n:"Salmón teriyaki preparado",c:"Pescado azul",kcal:235,p:21,f:13,ch:9,fib:0.3,ca:15,fe:0.5,mg:30,k:380,zn:0.5,vc:0,vd:11,b12:3.2,fol:27,o3:2.3,na:850},
 {n:"Hamburguesa de salmón",c:"Pescado azul",kcal:180,p:18,f:10,ch:4,fib:0.5,ca:30,fe:1,mg:25,k:350,zn:0.6,vc:0.5,vd:9,b12:3,fol:20,o3:1.8,na:380},
 // --- AÑADIDOS PROTOCOLO V2 ---
-{n:"Verduras para wok (bolsa congelada)",c:"Verdura",kcal:55,p:2.5,f:1.2,ch:7.5,fib:2.5,ca:35,fe:0.8,mg:18,k:250,zn:0.3,vc:25,vd:0,b12:0,fol:40,o3:0.02,na:40}
+{n:"Verduras para wok (bolsa congelada)",c:"Verdura",kcal:55,p:2.5,f:1.2,ch:7.5,fib:2.5,ca:35,fe:0.8,mg:18,k:250,zn:0.3,vc:25,vd:0,b12:0,fol:40,o3:0.02,na:40},
+// --- PAPILLAS NESTLÉ (etiqueta oficial nestlebebe.es, 30/11/2026; magnesio, potasio y omega-3 no vienen en la etiqueta). Siempre al FINAL: el id del alimento es su posición ---
+{n:"Papilla Nestlé 8 cereales con galleta María",c:"Cereales desayuno",kcal:398,p:12,f:4.8,ch:74.5,fib:4.5,ca:245,fe:8.5,mg:0,k:0,zn:1.3,vc:74,vd:10,b12:0,fol:60,o3:0,na:44},
+{n:"Papilla Nestlé 0%0% multicereales con galleta",c:"Cereales desayuno",kcal:395,p:10,f:4.5,ch:75.7,fib:6,ca:342,fe:10,mg:0,k:0,zn:1.3,vc:90,vd:11,b12:0,fol:96,o3:0,na:40},
+{n:"Papilla Nestlé 8 cereales",c:"Cereales desayuno",kcal:381,p:11,f:1.8,ch:77.1,fib:6,ca:200,fe:11,mg:0,k:0,zn:1.5,vc:70,vd:11,b12:0,fol:75,o3:0,na:40},
+{n:"Papilla Nestlé 8 cereales con cacao",c:"Cereales desayuno",kcal:397,p:11,f:4.9,ch:73.8,fib:7,ca:205,fe:13,mg:0,k:0,zn:2.8,vc:84,vd:11.5,b12:0,fol:76,o3:0,na:44},
+{n:"Papilla Nestlé 8 cereales con miel",c:"Cereales desayuno",kcal:407,p:9,f:4.6,ch:80,fib:5,ca:180,fe:8.6,mg:0,k:0,zn:1.25,vc:74,vd:9.5,b12:0,fol:70,o3:0,na:40},
+{n:"Papilla Nestlé 8 cereales con frutas",c:"Cereales desayuno",kcal:398,p:11,f:4.6,ch:74.6,fib:7,ca:270,fe:9,mg:0,k:0,zn:1.4,vc:71,vd:9.5,b12:0,fol:56,o3:0,na:44},
+{n:"Papilla Nestlé 0%0% multicereales",c:"Cereales desayuno",kcal:382,p:9,f:3,ch:76.7,fib:6,ca:350,fe:11,mg:0,k:0,zn:1.25,vc:90,vd:11,b12:0,fol:60,o3:0,na:40},
+{n:"Papilla Nestlé 0%0% multicereales con frutas",c:"Cereales desayuno",kcal:379,p:9,f:2.5,ch:77.2,fib:6,ca:350,fe:10.5,mg:0,k:0,zn:1.3,vc:93,vd:11,b12:0,fol:100,o3:0,na:40},
+{n:"Papilla Nestlé 0%0% crema de arroz (sin gluten)",c:"Cereales desayuno",kcal:394,p:7.4,f:0.8,ch:88.8,fib:0.9,ca:0,fe:11,mg:0,k:0,zn:1,vc:75,vd:11,b12:0,fol:70,o3:0,na:8},
+{n:"Leche y cereales con galleta Nestlé (líquida)",c:"Cereales desayuno",kcal:89,p:2.8,f:2.6,ch:13.2,fib:0.5,ca:115,fe:2.1,mg:0,k:0,zn:0.85,vc:14,vd:1.6,b12:0.08,fol:13.8,o3:0,na:28}
 ];
 
 // =================== STATE ===================
@@ -2753,10 +2764,11 @@ function populateCategories(){
   cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o)});
 }
 function renderFoodList(){
-  const search=document.getElementById('foodSearch').value.toLowerCase().trim();
+  const nt=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); // sin tildes
+  const search=nt(document.getElementById('foodSearch').value).trim();
   const cat=document.getElementById('foodCategory').value;
   const list=document.getElementById('foodsList');
-  const filtered=allFoodsList().filter(f=>(cat==='all'||f.c===cat)&&(!search||f.n.toLowerCase().includes(search)));
+  const filtered=allFoodsList().filter(f=>(cat==='all'||f.c===cat)&&(!search||nt(f.n).includes(search)));
   if(filtered.length===0){list.innerHTML='<p style="padding:14px;color:var(--text-dim);font-size:13px;text-align:center;">No hay alimentos que coincidan.</p>';return}
   list.innerHTML='';
   filtered.forEach(f=>{
@@ -5724,6 +5736,8 @@ const SALES_UNITS=[
   {match:/pan integral|pan blanco|pan de molde|pan rústico|pan rustico/i,size:500,sing:'barra/bolsa',plur:'barras/bolsas',hint:'barras/bolsas de ~500 g'},
   // Tortitas fajita / wraps
   {match:/tortit|fajita|tortilla mexic|wrap/i,size:320,sing:'paquete',plur:'paquetes',hint:'paquetes de 8 ud'},
+  // Papillas de cereales (antes que el arroz, por la crema de arroz)
+  {match:/papilla/i,size:500,sing:'caja',plur:'cajas',hint:'cajas de ~500 g'},
   // Arroz / pasta / cereales secos a granel
   {match:/arroz(?!.*polvo)|pasta|trigo sarraceno|cusc[úu]s|cuscus|bulgur|s[ée]mola/i,size:1000,sing:'paquete',plur:'paquetes',hint:'paquetes de 1 kg'},
   // Avena / copos / papilla / crema de arroz
@@ -6298,7 +6312,7 @@ function generateAutoDiet(){
   if(pool.length<5){alert('La combinación de filtros deja muy pocos alimentos. Quita algunas restricciones.');return}
   const groups={
     proteins:pool.filter(isProteinFood),
-    carbs:pool.filter(isCarbFood),
+    carbs:pool.filter(f=>isCarbFood(f)&&!/nestl[eé]/i.test(f.n)), // las papillas Nestlé solo se ponen a mano
     fats:pool.filter(isFatFood),
     vegs:pool.filter(isVegFood),
     fruits:pool.filter(isFruitFood)
@@ -8736,7 +8750,7 @@ async function yoDownloadPdf(){
 // =================== FIN OBJETIVOS ===================
 
 // =================== MEAL PREP POR CLIENTE ===================
-const MP_SKIP_CARB=/pan |pan$|tortilla|prefritas|wrap|fajita|rice quick|crema de arroz|copos|avena|cereal|galleta|tortita/i;
+const MP_SKIP_CARB=/pan |pan$|tortilla|prefritas|wrap|fajita|rice quick|crema de arroz|copos|avena|cereal|galleta|tortita|papilla/i;
 const MP_SKIP_PROT=/leche|queso|emmental|yogur|skyr|k[eé]fir|at[úu]n|lata|jam[oó]n|embutid|embuchado|whey|polvo|clara|pavo cocido|fiambre|salchich|surimi|gula/i;
 function mpLabel(a){return a.label||a.food}
 // Lista de alimentos cocinables del protocolo (proteínas y hidratos de comida y cena)
