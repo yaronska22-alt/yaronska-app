@@ -437,18 +437,25 @@ const nearK=k=>Math.min(3200,Math.max(1300,Math.round(k/50)*50));
 const kT=()=>S.kcal,kR=()=>S.restOn?S.kcal-250:S.kcal;
 const VAR=()=>S.planCalc?(dayType==='R'&&S.planCalc.R?S.planCalc.R:S.planCalc.T):DATA.V[nearK(dayType==='R'&&S.restOn?kR():kT())];
 const PLAN=()=>VAR().plan;
-function optMeal(m,t){if(!m||(!m.options.length&&!m.note))return '';
-  return `<section class="sec-h"><h2>${esc(t)}</h2></section>${m.options.length?`<div class="hscroll">${m.options.map(b=>`<article class="bfc"><h3>${esc(b.name)}</h3><ul>${b.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${b.notes?`<p class="small muted" style="margin:6px 0 0">${esc(b.notes)}</p>`:''}</article>`).join('')}</div>`:''}${m.note?`<div class="band">${esc(m.note)}</div>`:''}`}
+function optMeal(m,t,kv){if(!m||(!m.options.length&&!m.note))return '';
+  return `<section class="sec-h"><h2>${esc(t)}</h2></section>${kTag(kv)}${m.options.length?`<div class="hscroll">${m.options.map(b=>`<article class="bfc"><h3>${esc(b.name)}</h3><ul>${b.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${b.notes?`<p class="small muted" style="margin:6px 0 0">${esc(b.notes)}</p>`:''}</article>`).join('')}</div>`:''}${m.note?`<div class="band">${esc(m.note)}</div>`:''}`}
 // Total de una ensalada: suma los gramos de sus ingredientes ("80 g Lechuga + 80 g Tomate" → 160 g); lo que va por unidades se añade detrás
 function salTot(txt){let g=0,n=0;const r=[];String(txt||'').split(' + ').map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=/^(\d+(?:[.,]\d+)?)\s*(g|gr)\s/i.exec(x);if(m){g+=parseFloat(m[1].replace(',','.'));n++}else if(/^\d/.test(x))r.push(x)});
   return n?`<span class="saltot">Total: ${String(Math.round(g*10)/10).replace('.',',')} g${r.length?' + '+esc(r.join(' + ')):''}</span>`:''}
+// Kcal y macros que ve el cliente (solo si Yaron lo activa en Dieta y el plan viene de la Calculadora)
+function kSum(){const pc=S.planCalc;if(!FICHA.verKcal||!pc||!Array.isArray(pc.sum)||!pc.sum.length)return null;const R=dayType==='R'&&S.restOn&&pc.R;const o={};
+  pc.sum.forEach(x=>{const v=R?(x.off?null:(x.RM||x.TM)):x.TM;if(v&&v.kcal>0)o[x.m]=v});return Object.keys(o).length?o:null}
+function kTag(v){return v?`<div class="kmac"><b>≈ ${v.kcal} kcal</b><span>Proteína ${v.p} g · Grasa ${v.f} g · Hidratos ${v.ch} g</span></div>`:''}
+function kDay(K){if(!K)return '';const t=Object.values(K).reduce((a,v)=>{['kcal','p','f','ch'].forEach(k=>a[k]+=v[k]);return a},{kcal:0,p:0,f:0,ch:0});
+  return `<div class="kday"><span class="lbl">Total del día · ${dayType==='R'&&S.restOn?'🏠 sin entreno':S.restOn?'🏋️ entreno':'todos los días'}</span><div class="kpis kd"><div class="kpi"><small>Kcal</small><b>${t.kcal}</b></div><div class="kpi"><small>Proteína</small><b>${t.p} g</b></div><div class="kpi"><small>Grasa</small><b>${t.f} g</b></div><div class="kpi"><small>Hidratos</small><b>${t.ch} g</b></div></div>
+  <p class="small muted" style="margin:0">Aproximado: en desayuno, almuerzo y merienda es la media de sus opciones; en comida y cena, la primera opción de cada grupo con verdura y fruta. Todas las opciones valen más o menos lo mismo.</p></div>`}
 function vPlan(){
-  const P=PLAN(),m=P[meal];const list=arr=>`<div class="opts">${arr.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
-  return `<section class="sec-h"><h2>Desayunos</h2><span class="dtag">${dayType==='R'?'Descanso':'Entreno'}</span></section>
+  const P=PLAN(),m=P[meal];const K=kSum();const list=arr=>`<div class="opts">${arr.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
+  return `${kDay(K)}<section class="sec-h"><h2>Desayunos</h2><span class="dtag">${dayType==='R'?'Descanso':'Entreno'}</span></section>${K?kTag(K.breakfast):''}
   <div class="hscroll">${P.breakfast.map(b=>`<article class="bfc"><h3>${esc(b.name)}</h3><ul>${b.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${b.notes?`<p class="small muted" style="margin:6px 0 0">${esc(b.notes)}</p>`:''}</article>`).join('')}</div>
   ${P.bfNote?`<p class="small muted" style="margin:0">${esc(P.bfNote)}</p>`:''}
-  ${optMeal(P.midmorning,'Almuerzo / post entreno')}${optMeal(P.snack,'Merienda')}
-  <div class="tabs"><button type="button" class="${meal==='lunch'?'on':''}" onclick="meal='lunch';render()">Comida</button><button type="button" class="${meal==='dinner'?'on':''}" onclick="meal='dinner';render()">Cena</button></div>
+  ${optMeal(P.midmorning,'Almuerzo / post entreno',K&&K.midmorning)}${optMeal(P.snack,'Merienda',K&&K.snack)}
+  <div class="tabs"><button type="button" class="${meal==='lunch'?'on':''}" onclick="meal='lunch';render()">Comida</button><button type="button" class="${meal==='dinner'?'on':''}" onclick="meal='dinner';render()">Cena</button></div>${K?kTag(K[meal]):''}
   <p class="small muted" style="margin:0">Elige <b style="color:var(--fg)">una opción de cada</b>: proteína + grasa + hidrato. Todas valen lo mismo. Las cantidades son <b style="color:var(--fg)">en crudo</b>.</p>
   <button type="button" class="cookbtn" onclick="openCooked()">🔥 ¿Ya lo tienes cocinado? <span>Mira cuánto pesar</span></button>
   <div class="macro"><div class="macro-h"><span class="pill p-prot">Proteína</span></div>${list(m.protein)}</div>
@@ -1352,10 +1359,15 @@ function cDieta(){
     <div class="row"><button class="btn sm" type="button" onclick="calcSend()">📲 Enviar plan a la app</button><button class="btn ghost sm" type="button" onclick="calcFull(true)">⛶ Pantalla completa</button><button class="btn ghost sm" type="button" onclick="setView('client');go('food')">Ver como el cliente</button></div></div>
     <p class="small muted" style="margin:0">Es tu Calculadora, igual que en el ordenador: Plan calculado, Constructor de comidas y Protocolo dietético, con lista de la compra, meal prep, impresión y libro de recetas. Se guarda sola. Cuando el protocolo esté listo, pulsa <b style="color:var(--fg)">Enviar plan a la app</b> y el cliente lo verá en «Comidas» (con días sin entreno si los tienes activados).</p>
     <p class="small muted" style="margin:0">🛒 Lista de la compra: ábrela en el Protocolo, elige periodo, modo y margen y pulsa <b style="color:var(--fg)">📲 Enviar a su app</b>. ${S.shopList?`<span class="good">Enviada el ${esc(new Date(S.shopList.at).toLocaleDateString('es-ES',{day:'numeric',month:'short'}))} · ${esc(S.shopList.periodo||'')}</span>`:'Aún no le has enviado ninguna.'}</p></div>
+  ${kPanel()}
   ${restPanel()}
   ${dlPanel()}
   <div id="calcSlot" class="calc-slot"><p class="muted" id="calcLoading">Cargando la Calculadora…</p></div>`;
 }
+function kPanel(){const on=!!FICHA.verKcal;const ok=S.planCalc&&Array.isArray(S.planCalc.sum)&&S.planCalc.sum.length;
+  return `<div class="panel"><div class="sec-h"><div><span class="lbl">Calorías y macros en su app</span><b style="display:block;font-size:15px">${on?'👁️ El cliente las ve':'🙈 El cliente no las ve'}</b></div><label class="kswitch"><input type="checkbox" ${on?'checked':''} onchange="setVerKcal(this.checked)"> Que vea kcal y macros</label></div>
+  <p class="small muted" style="margin:0">Si lo activas, en «Comidas» verá las kcal y los macros de cada desayuno, almuerzo, merienda, comida y cena, y el total del día${S.restOn?', tanto en días de entreno como sin entreno':''}. Salen del último plan que le enviaste.${on&&!ok?' <b class="y">Su plan no viene de la Calculadora: pulsa «Enviar plan a la app» para que le salgan.</b>':''}</p></div>`}
+function setVerKcal(v){FICHA.verKcal=!!v;save();renderCoach();toast(v?'El cliente ya ve kcal y macros':'El cliente ya no ve kcal ni macros')}
 function placeCalc(){
   const w=calcWrap();const slot=document.getElementById('calcSlot');
   const show=view==='coach'&&coachTab==='dieta'&&slot&&CUR;
@@ -1883,7 +1895,7 @@ function restPreview(quiet){if(!CALC.ready||CALC.forId!==(CUR&&CUR.id)){if(!quie
     const mac=v=>`<b>${v.kcal} kcal</b><small>P ${v.p} · G ${v.f} · H ${v.ch} g</small>`;
     const dif=(a,b)=>{const k=b.kcal-a.kcal;return k?`<span class="good">${k} kcal</span><small>P ${b.p-a.p} · G ${b.f-a.f} · H ${b.ch-a.ch}</small>`:'='};
     restPrev=`<div class="tbl-w"><table class="rprev"><thead><tr><th>Comida</th><th>🏋️ Entreno</th><th>🏠 Descanso y finde</th><th>Diferencia</th></tr></thead><tbody>${rows.map(x=>{const l=(R_MEALS.find(r=>r[0]===x.m)||['',x.m])[1];const r=x.off?Z:(x.RM||x.TM);return `<tr><td>${l}</td><td>${mac(x.TM)}</td><td>${x.off?'<b>Quitada</b>':mac(r)}</td><td>${dif(x.TM,r)}</td></tr>`}).join('')}
-    <tr class="rtot"><td><b>Total del día</b></td><td>${mac(TT)}</td><td>${mac(RR)}</td><td>${dif(TT,RR)}</td></tr></tbody></table></div><p class="small muted" style="margin:0">Incluye verduras. Kcal y macros aproximados de la primera opción de cada grupo (en desayuno, almuerzo y merienda, la media de sus opciones). Solo lo ves tú: el cliente nunca ve calorías.</p>`;
+    <tr class="rtot"><td><b>Total del día</b></td><td>${mac(TT)}</td><td>${mac(RR)}</td><td>${dif(TT,RR)}</td></tr></tbody></table></div><p class="small muted" style="margin:0">Incluye verduras. Kcal y macros aproximados de la primera opción de cada grupo (en desayuno, almuerzo y merienda, la media de sus opciones). El cliente solo las ve si activas «Que vea kcal y macros».</p>`;
     renderCoach()};
   calcPost({type:'export',opts:{mode:'td',cfg:FICHA.restCfg||{},preview:true}});setTimeout(()=>{restPreview.busy=false},4000)}
 
