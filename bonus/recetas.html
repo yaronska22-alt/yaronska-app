@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libro de Recetas · Yaronska_Fit</title>
+<meta name="description" content="Las recetas que usan todos mis clientes: comida de verdad, con lo que te gusta, para perder la barriga.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Libro de Recetas · Yaronska_Fit">
+<meta property="og:description" content="Las recetas que usan todos mis clientes. Comida de verdad, sin pasar hambre.">
+<meta property="og:url" content="https://app.yaronskafit.com/recetas">
+<meta property="og:image" content="https://app.yaronskafit.com/img/recetas-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--am:#FFD60A;--dark:#0a0a0a;--bg:#f7f7f9;--white:#fff;--g1:#f0f0f4;--g2:#e2e2e8;--tx:#1c1c1e;--tx2:#6c6c70;--ok:#28a745;--rad:16px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);font-size:16px;min-height:100vh}
+/* HERO */
+.hero{background:var(--dark);color:#fff;padding:36px 20px 28px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,214,10,.03) 0,rgba(255,214,10,.03) 1px,transparent 0,transparent 50%);background-size:20px 20px}
+.hero-badge{display:inline-block;background:var(--am);color:#000;font-size:10px;font-weight:900;letter-spacing:2px;text-transform:uppercase;padding:4px 12px;border-radius:50px;margin-bottom:14px}
+.hero h1{font-size:clamp(26px,6vw,42px);font-weight:900;letter-spacing:-1px;line-height:1.1;margin-bottom:8px}
+.hero h1 span{color:var(--am)}
+.hero p{font-size:14px;color:rgba(255,255,255,.55);max-width:360px;margin:0 auto 20px;line-height:1.5}
+.hero-nota{display:inline-flex;align-items:center;gap:8px;background:rgba(255,214,10,.12);border:1px solid rgba(255,214,10,.25);border-radius:50px;padding:8px 16px;font-size:12px;color:var(--am);font-weight:700}
+/* SEARCH */
+.search-wrap{background:var(--dark);padding:0 16px 20px}
+.search-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 14px;max-width:600px;margin:0 auto}
+.search-box input{background:none;border:none;outline:none;color:#fff;font-size:15px;padding:12px 0;flex:1;font-family:inherit}
+.search-box input::placeholder{color:rgba(255,255,255,.35)}
+.search-icon{font-size:16px;opacity:.5}
+/* FILTROS */
+.filtros-wrap{background:var(--dark);padding:0 12px 16px;border-bottom:2px solid var(--am)}
+.fil-label{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.4);padding:0 4px;margin-bottom:6px}
+.fil-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.fil-row::-webkit-scrollbar{display:none}
+.fil-btn{flex-shrink:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:50px;padding:7px 14px;font-size:12px;font-weight:700;color:rgba(255,255,255,.6);cursor:pointer;transition:all .15s;white-space:nowrap}
+.fil-btn.on{background:var(--am);border-color:var(--am);color:#000}
+/* STATS BAR */
+.stats-bar{display:flex;justify-content:center;gap:24px;padding:14px 16px;background:var(--white);border-bottom:1px solid var(--g2)}
+.stat{text-align:center}
+.stat b{display:block;font-size:20px;font-weight:900;color:var(--dark)}
+.stat small{font-size:10px;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px}
+/* GRID */
+.main{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+/* CARD */
+.card{background:var(--white);border-radius:var(--rad);overflow:hidden;border:1px solid var(--g2);transition:transform .15s,box-shadow .15s;cursor:pointer}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.1)}
+.card-top{padding:18px 18px 0;display:flex;align-items:flex-start;gap:12px}
+.card-emoji{font-size:36px;flex-shrink:0;line-height:1}
+.card-info{flex:1}
+.card-title{font-size:16px;font-weight:800;letter-spacing:-.2px;line-height:1.2;margin-bottom:6px}
+.card-tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{border-radius:50px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+.tag-p{background:rgba(40,167,69,.1);color:#1a7a34}
+.tag-g{background:rgba(255,159,10,.1);color:#b8680a}
+.tag-h{background:rgba(10,132,255,.1);color:#0064cc}
+.tag-s{background:rgba(255,214,10,.15);color:#9b6e00}
+.card-meta{display:flex;gap:12px;padding:10px 18px;border-top:1px solid var(--g1);border-bottom:1px solid var(--g1);margin-top:12px}
+.meta-item{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--tx2);font-weight:600}
+/* EXPANDIDO */
+.card-body{padding:0 18px 18px;display:none}
+.card.open .card-body{display:block}
+.card.open .chevron{transform:rotate(180deg)}
+.card-expand-btn{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;cursor:pointer;font-size:12px;font-weight:700;color:var(--tx2)}
+.chevron{transition:transform .2s;font-size:12px}
+/* INGREDIENTES */
+.ing-section{margin-top:14px}
+.ing-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--tx2);margin-bottom:8px}
+.ing-list{display:flex;flex-direction:column;gap:6px}
+.ing-item{display:flex;align-items:baseline;gap-10px;font-size:13px;line-height:1.4}
+.ing-item::before{content:'·';font-weight:900;color:var(--am);margin-right:7px;flex-shrink:0}
+.ing-x{font-weight:800;color:var(--dark);background:rgba(255,214,10,.18);padding:1px 5px;border-radius:5px;font-family:monospace;font-size:12px}
+/* PASOS */
+.pasos-list{counter-reset:paso;display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.paso{display:flex;gap:10px;font-size:13px;line-height:1.5;color:var(--tx)}
+.paso-n{counter-increment:paso;content:counter(paso);min-width:22px;height:22px;background:var(--am);color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;margin-top:1px}
+.nota-receta{margin-top:12px;background:var(--g1);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--tx2);line-height:1.4}
+.nota-receta b{color:var(--tx);font-weight:700}
+/* VERDURA BADGE */
+.verdura-strip{background:rgba(40,167,69,.08);border:1px solid rgba(40,167,69,.2);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#1a7a34;margin-top:12px}
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:var(--tx2);grid-column:1/-1}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty b{display:block;font-size:16px;font-weight:700;color:var(--tx);margin-bottom:6px}
+/* FOOTER */
+footer{background:var(--dark);color:rgba(255,255,255,.4);text-align:center;padding:20px;font-size:12px}
+footer span{color:var(--am);font-weight:700}
+
+.card-photo{width:100%;height:200px;object-fit:cover;display:block;background:var(--g1)}
+.card-photo-wrap{position:relative;overflow:hidden;height:200px;background:var(--g1)}
+.card-photo-fallback{width:100%;height:200px;display:flex;align-items:center;justify-content:center;font-size:64px;background:var(--g1);position:absolute;top:0;left:0;z-index:0}
+.card-photo-img{width:100%;height:200px;object-fit:cover;position:relative;z-index:1;transition:opacity .3s}
+.card-photo-img.loaded{opacity:1}
+.card-photo-img:not(.loaded){opacity:0}
+.card-badge{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);color:#fff;border-radius:50px;padding:4px 10px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px}
+
+
+/* PDF BUTTON */
+.pdf-btn{position:fixed;bottom:24px;left:20px;z-index:300;background:var(--dark);color:#fff;border:none;border-radius:50px;padding:12px 20px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px rgba(0,0,0,.25);transition:all .15s}
+.pdf-btn:hover{background:#222;transform:translateY(-1px)}
+.pdf-btn:active{transform:translateY(0)}
+@page{size:A4 portrait;margin:0}
+.cant-nota{max-width:1100px;margin:0 auto 14px;padding:12px 16px;background:#fff8d6;border:1px solid #f1dc7a;border-radius:12px;font-size:14px;line-height:1.45;color:#1c1c1e}
+@media(max-width:1132px){.cant-nota{margin:0 16px 14px}}
+.end{max-width:720px;margin:0 auto;padding:30px 16px 40px}
+.end p{margin:0 0 14px;font-size:16px;line-height:1.5}
+.end .cta{display:block;background:var(--am);color:#000;text-decoration:none;text-align:center;padding:16px;border-radius:14px}
+.end .cta b{display:block;font-size:22px;font-weight:900}
+.end .cta span{font-weight:600;font-size:14px}
+.end .handle{text-align:center;color:var(--tx2);font-weight:600;margin-top:12px;font-size:14px}
+.end .handle b{color:#000}
+@media print{.cant-nota,.end{display:none!important}}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{margin:0;padding:0;background:#fff}
+  .hero,.search-wrap,.filtros-wrap,.stats-bar,footer,.card-expand-btn,.pdf-btn{display:none!important}
+  .main{padding:0;max-width:100%}
+  .grid{display:block}
+
+  /* ── Una receta por página ── */
+  .card{
+    page-break-before:always;break-before:page;
+    page-break-inside:avoid;break-inside:avoid;
+    width:210mm;height:296mm;max-height:296mm;
+    display:flex!important;flex-direction:column;
+    border:none!important;border-radius:0!important;
+    box-shadow:none!important;transform:none!important;
+    margin:0;padding:0;overflow:hidden;background:#fff
+  }
+  .card:first-child{page-break-before:avoid;break-before:avoid}
+
+  /* Franja branding inferior */
+  .card::after{
+    content:'Libro de Recetas · YARONSKA';
+    display:block;text-align:center;
+    padding:5px;font-size:8px;font-weight:900;
+    letter-spacing:2.5px;background:#FFD60A;color:#000;
+    flex-shrink:0
+  }
+
+  /* ── Foto grande ── */
+  .card-photo-wrap{height:120mm!important;flex-shrink:0;position:relative}
+  .card-photo-fallback{height:120mm!important;font-size:80px!important;background:#f5f5f5!important}
+  .card-photo-img{height:120mm!important;width:100%!important;object-fit:cover!important;opacity:1!important;display:block!important}
+  .card-badge{
+    position:absolute;top:12px;right:12px;z-index:2;
+    background:rgba(0,0,0,.75)!important;color:#fff!important;
+    padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700
+  }
+
+  /* ── Cabecera título ── */
+  .card-top{
+    padding:10px 18px 8px!important;display:flex!important;
+    align-items:center;gap:10px;
+    border-bottom:3px solid #FFD60A;flex-shrink:0
+  }
+  .card-emoji{font-size:26px!important}
+  .card-title{font-size:18px!important;font-weight:900!important;line-height:1.2}
+  .card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+  .tag{padding:2px 7px!important;border-radius:4px!important;font-size:9px!important;font-weight:800!important}
+  .tag-p{background:#e3f2fd!important;color:#1565c0!important}
+  .tag-g{background:#fff3e0!important;color:#e65100!important}
+  .tag-h{background:#f3e5f5!important;color:#6a1b9a!important}
+  .tag-s{background:#fce4ec!important;color:#880e4f!important}
+
+  /* ── Cuerpo: grid 2 columnas ── */
+  .card-body{
+    display:grid!important;
+    grid-template-columns:1fr 1fr!important;
+    grid-template-rows:auto 1fr auto!important;
+    gap:0 18px!important;
+    padding:10px 18px 8px!important;
+    flex:1;overflow:hidden
+  }
+  /* Verdura → fila 1 completa */
+  .card-body>:nth-child(1){
+    grid-column:1/-1;grid-row:1;
+    margin-bottom:8px;
+    background:#e8f5e9!important;border-radius:6px!important;
+    padding:5px 10px!important;font-size:11px!important
+  }
+  /* Ingredientes → columna izq */
+  .card-body>:nth-child(2){grid-column:1;grid-row:2}
+  /* Pasos → columna der */
+  .card-body>:nth-child(3){grid-column:2;grid-row:2}
+  /* Nota → fila 3 completa */
+  .card-body>:nth-child(4){
+    grid-column:1/-1;grid-row:3;
+    background:#fffde7!important;border-radius:6px!important;
+    padding:5px 10px!important;font-size:10px!important;margin-top:6px
+  }
+
+  /* ── Tipografía interior ── */
+  .ing-title{font-size:9px!important;letter-spacing:1.2px!important;color:#555!important;margin-bottom:6px!important}
+  .ing-item{font-size:11.5px!important;line-height:1.35!important;margin-bottom:2px}
+  .ing-x{background:rgba(255,214,10,.35)!important;padding:0 3px!important;border-radius:3px!important}
+  .paso{font-size:11.5px!important;line-height:1.35!important;margin-bottom:4px}
+  .paso-n{min-width:17px!important;height:17px!important;font-size:9px!important;background:#FFD60A!important;color:#000!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;font-weight:900!important;flex-shrink:0!important;margin-top:1px}
+  .ing-list,.pasos-list{gap:3px!important}
+}
+
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-badge">✦ Yaronska_Fit ✦</div>
+  <h1>Libro de<br><span>Recetas</span></h1>
+  <p>Cada receta combina <b>una proteína + una grasa + un hidrato</b>. Es el libro que usan todos mis clientes: elige la que más te apetezca ese día.</p>
+  <div class="hero-nota">🥦 Añade siempre: <b>verdura al gusto</b></div>
+</div>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input id="buscador" type="text" placeholder="Buscar receta..." oninput="filtrar()">
+  </div>
+</div>
+
+<div class="filtros-wrap">
+  <div class="fil-label" style="margin-top:8px">Proteína</div>
+  <div class="fil-row" id="filProt">
+    <button class="fil-btn on" data-prot="" onclick="setProt(this,'')">Todas</button>
+    <button class="fil-btn" data-prot="pollo" onclick="setProt(this,'pollo')">🍗 Pollo / Pavo</button>
+    <button class="fil-btn" data-prot="ternera" onclick="setProt(this,'ternera')">🥩 Ternera</button>
+    <button class="fil-btn" data-prot="pescado_blanco" onclick="setProt(this,'pescado_blanco')">🐟 Pescado blanco</button>
+    <button class="fil-btn" data-prot="huevo" onclick="setProt(this,'huevo')">🥚 Huevos / Jamón / Atún</button>
+    <button class="fil-btn" data-prot="cerdo" onclick="setProt(this,'cerdo')">🥩 Solomillo cerdo</button>
+    <button class="fil-btn" data-prot="salmon" onclick="setProt(this,'salmon')">🐠 Pescado azul</button>
+  </div>
+  <div class="fil-label" style="margin-top:10px">Hidrato</div>
+  <div class="fil-row" id="filHid">
+    <button class="fil-btn on" data-hid="" onclick="setHid(this,'')">Todos</button>
+    <button class="fil-btn" data-hid="arroz" onclick="setHid(this,'arroz')">🍚 Arroz</button>
+    <button class="fil-btn" data-hid="pasta" onclick="setHid(this,'pasta')">🍝 Pasta</button>
+    <button class="fil-btn" data-hid="patata" onclick="setHid(this,'patata')">🥔 Patata / Boniato</button>
+    <button class="fil-btn" data-hid="legumbres" onclick="setHid(this,'legumbres')">🫘 Legumbres</button>
+    <button class="fil-btn" data-hid="pan" onclick="setHid(this,'pan')">🍞 Pan integral</button>
+    <button class="fil-btn" data-hid="tortillas" onclick="setHid(this,'tortillas')">🌮 Tortillas</button>
+    <button class="fil-btn" data-hid="postre" onclick="setHid(this,'postre')">🍰 Postres</button>
+  </div>
+</div>
+
+<button class="pdf-btn" onclick="descargarPDF()">📄 Descargar PDF</button>
+<div class="stats-bar">
+  <div class="stat"><b id="statTotal">0</b><small>recetas</small></div>
+  <div class="stat"><b id="statVisible">0</b><small>mostrando</small></div>
+</div>
+
+<div class="cant-nota">⚖️ <b>¿Y las cantidades?</b> Cambian para cada persona: tu peso, tu objetivo y lo que entrenas. Con mis clientes las ajusto una a una, y en la app cada receta les sale ya con las suyas.</div>
+
+<div class="main">
+  <div class="grid" id="grid"></div>
+</div>
+
+<section class="end">
+  <p>Esto es lo que comen mis clientes en el Sistema Anti-Esfuerzo: comida que te gusta, sin pasar hambre y sin rechazar planes. Si quieres que te ponga tus cantidades y lo hagamos juntos, escríbeme.</p>
+  <a class="cta" href="https://wa.me/34655694175?text=Hola%20Yaron%2C%20vengo%20del%20libro%20de%20recetas" target="_blank" rel="noopener"><b>Escríbeme por WhatsApp</b><span>y vemos tu caso →</span></a>
+  <div class="handle">WhatsApp <b>+34 655 694 175</b> · <b>@Yaronska_Fit</b></div>
+</section>
+
+<footer>
+  <div style="font-size:16px;font-weight:900;color:#fff;letter-spacing:1px;margin-bottom:4px">YARONSKA</div>
+  <span>@Yaronska_Fit</span> · Coach de nutrición y entrenamiento
+</footer>
+
+<script>
+const FOTOS={
+  1:"/bonus/recetas/1.jpg",
+  2:"/bonus/recetas/2.jpg",
+  3:"/bonus/recetas/3.jpg",
+  4:"/bonus/recetas/4.jpg",
+  5:"/bonus/recetas/5.jpg",
+  6:"/bonus/recetas/6.jpg",
+  7:"/bonus/recetas/7.jpg",
+  8:"/bonus/recetas/8.jpg",
+  9:"/bonus/recetas/9.jpg",
+  10:"/bonus/recetas/10.jpg",
+  11:"/bonus/recetas/11.jpg",
+  12:"/bonus/recetas/12.jpg",
+  13:"/bonus/recetas/13.jpg",
+  14:"/bonus/recetas/14.jpg",
+  15:"/bonus/recetas/15.jpg",
+  16:"/bonus/recetas/16.jpg",
+  17:"/bonus/recetas/17.jpg",
+  18:"/bonus/recetas/18.jpg",
+  19:"/bonus/recetas/19.jpg",
+  20:"/bonus/recetas/20.jpg",
+  21:"/bonus/recetas/21.jpg",
+  22:"/bonus/recetas/22.jpg",
+  23:"/bonus/recetas/23.jpg",
+  24:"/bonus/recetas/24.jpg",
+  25:"/bonus/recetas/25.jpg",
+  26:"/bonus/recetas/26.jpg",
+  27:"/bonus/recetas/27.jpg",
+  28:"/bonus/recetas/28.jpg",
+  29:"/bonus/recetas/29.jpg",
+  30:"/bonus/recetas/30.jpg",
+  31:"/bonus/recetas/31.jpg",
+  32:"/bonus/recetas/32.jpg",
+  33:"/bonus/recetas/33.jpg",
+  34:"/bonus/recetas/34.jpg",
+  35:"/bonus/recetas/35.jpg",
+  36:"/bonus/recetas/36.jpg",
+  37:"/bonus/recetas/37.jpg",
+  38:"/bonus/recetas/38.jpg",
+  39:"/bonus/recetas/39.jpg",
+  40:"/bonus/recetas/40.jpg",
+  41:"/bonus/recetas/41.jpg",
+  42:"/bonus/recetas/42.jpg",
+  43:"/bonus/recetas/43.jpg",
+  44:"/bonus/recetas/44.jpg",
+  45:"/bonus/recetas/45.jpg",
+  46:"/bonus/recetas/46.jpg",
+  47:"/bonus/recetas/47.jpg",
+  48:"/bonus/recetas/48.jpg",
+  49:"/bonus/recetas/49.jpg"
+};
+
+const R=[
+{id:1,e:'🍗',t:'Arroz de Pollo al Ajillo',prot:'pollo',gras:'aove',hid:'arroz',
+  tP:'Pollo / Pavo',tG:'Aceite de oliva',tH:'Arroz integral',min:'20',dif:'Fácil',
+  ing:['[X] g pechuga de pollo o pavo','[X] g arroz integral (en crudo)','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (brócoli, zanahoria, guisantes…)','Ajo, sal, pimienta, perejil al gusto'],
+  pasos:['Cuece el arroz en agua con sal durante 18-20 min. Escurre y reserva.','Corta el pollo en dados o tiras y salpimenta.','Calienta el aceite en sartén a fuego medio-alto. Dora el ajo picado 30 seg.','Añade el pollo y cocina 7-8 min removiendo hasta dorar.','Incorpora la verdura y saltea 3-4 min más.','Sirve el arroz de base con el pollo y verdura encima. Espolvorea perejil.'],
+  nota:'Puedes usar arroz precocinado de bolsa (2 min microondas) para ahorrar tiempo.'},
+
+{id:2,e:'🍝',t:'Pasta de Pollo con Queso Gratinado',prot:'pollo',gras:'queso',hid:'pasta',
+  tP:'Pollo / Pavo',tG:'Queso (mozzarella, parmesano…)',tH:'Pasta integral',min:'25',dif:'Fácil',
+  ing:['[X] g pechuga de pollo o pavo','[X] g pasta integral (en crudo)','[X] g queso mozzarella o parmesano rallado','Tomate triturado, ajo, orégano, sal, pimienta','[X] g verdura al gusto (espinacas, calabacín, pimiento…)'],
+  pasos:['Cuece la pasta en agua con sal según el paquete (8-10 min). Escurre.','Corta el pollo en tiras, salpimienta y cocina en sartén con spray o sin aceite 7-8 min.','En la misma sartén, añade tomate triturado, ajo y orégano. Cocina 3-4 min.','Mezcla la pasta con la salsa y el pollo.','Incorpora la verdura (espinacas directamente sin cocinar se marchitan solas).','Sirve y añade el queso por encima. Gratina 2-3 min si tienes horno o airfryer.'],
+  nota:'El queso parmesano rallado aporta más sabor con menos cantidad.'},
+
+{id:3,e:'🥗',t:'Bowl de Pollo y Aguacate',prot:'pollo',gras:'aguacate',hid:'arroz',
+  tP:'Pollo / Pavo',tG:'Aguacate',tH:'Arroz integral',min:'20',dif:'Fácil',
+  ing:['[X] g pechuga de pollo o pavo','[X] g arroz integral cocido (o en crudo)','[X] g aguacate maduro','[X] g verdura al gusto (lechuga, tomate, pepino, maíz…)','Zumo de limón, sal, pimienta, comino opcional'],
+  pasos:['Cuece o calienta el arroz.','Cocina el pollo a la plancha con sal, pimienta y comino hasta dorar. Deja templar.','Trocea el aguacate, aliña con limón y sal para evitar oxidación.','Monta el bowl: arroz de base, pollo encima, aguacate a un lado.','Añade la verdura fresca alrededor.','Aliña con zumo de limón, un toque de pimienta y sirve frío o templado.'],
+  nota:'Ideal para preparar el día anterior: guarda todos los ingredientes por separado y monta en el momento.'},
+
+{id:4,e:'🌮',t:'Burritos de Pollo con Aguacate',prot:'pollo',gras:'aguacate',hid:'tortillas',
+  tP:'Pollo / Pavo',tG:'Aguacate',tH:'Tortillas de trigo',min:'20',dif:'Fácil',
+  ing:['[X] g pechuga de pollo o pavo','x[N] tortillas de trigo para burritos (40 g c/u)','[X] g aguacate maduro','[X] g verdura al gusto (lechuga, tomate, maíz…)','Pimentón ahumado, ajo en polvo, sal, limón'],
+  pasos:['Sazona el pollo con pimentón ahumado, ajo en polvo y sal. Cocina a la plancha.','Desmenuza el pollo una vez cocinado (o córtalo en tiras).','Aplasta el aguacate con tenedor, sal y unas gotas de limón.','Calienta las tortillas en sartén sin aceite 30 seg por lado.','Unta cada tortilla con aguacate, añade el pollo y la verdura.','Enrolla firmemente. Puedes tostar el burrito cerrado 1 min por lado para crujiente.'],
+  nota:'Con guacamole casero (aguacate + limón + cebolla + cilantro) queda espectacular.'},
+
+{id:5,e:'🥜',t:'Pollo con Almendras y Boniato',prot:'pollo',gras:'frutos_secos',hid:'patata',
+  tP:'Pollo / Pavo',tG:'Frutos secos / Semillas',tH:'Patata / Boniato',min:'35',dif:'Media',
+  ing:['[X] g pechuga de pollo o pavo','[X] g boniato o patata','[X] g almendras laminadas o nueces troceadas','[X] g verdura al gusto (brócoli, judías verdes…)','Sal, pimienta, orégano, aceite en spray'],
+  pasos:['Precalienta horno a 200°C.','Corta el boniato en dados o bastones, alíñalos con spray y orégano.','Hornea el boniato 25-30 min removiendo a mitad, hasta que esté tierno y dorado.','Cocina el pollo a la plancha con sal y pimienta (7-8 min).','Tuesta las almendras en sartén sin aceite a fuego bajo 2-3 min. Vigila que no se quemen.','Sirve el pollo con el boniato y espolvorea las almendras por encima.'],
+  nota:'Las semillas de sésamo son otra opción rápida: tuéstalas y añade al final.'},
+
+{id:6,e:'🫒',t:'Pollo Mediterráneo con Aceitunas',prot:'pollo',gras:'aceitunas',hid:'arroz',
+  tP:'Pollo / Pavo',tG:'Aceitunas',tH:'Arroz integral',min:'25',dif:'Fácil',
+  ing:['[X] g pechuga de pollo o pavo','[X] g arroz integral','[X] g aceitunas (negras o verdes)','[X] g verdura al gusto (pimiento, tomate, cebolla…)','Tomate triturado, ajo, orégano, tomillo, sal'],
+  pasos:['Cuece el arroz en agua con sal.','Corta el pollo en dados y dora en sartén con spray 5-6 min.','Añade ajo picado, pimiento y cebolla y cocina 4 min más.','Incorpora el tomate triturado, orégano y tomillo. Cocina 8 min a fuego medio.','Agrega las aceitunas cortadas a la salsa. Calienta 2 min más.','Sirve sobre el arroz.'],
+  nota:'Con tomate cherry asado al horno queda aún más sabroso.'},
+
+{id:7,e:'🥪',t:'Bocadillo Fitness de Pollo y Queso',prot:'pollo',gras:'queso',hid:'pan',
+  tP:'Pollo / Pavo',tG:'Queso',tH:'Pan integral',min:'15',dif:'Fácil',
+  ing:['[X] g pechuga de pollo o pavo (filetes finos)','[X] g pan integral (rebanadas o panecillo)','[X] g queso (mozzarella light, queso de cabra, semi…)','[X] g verdura al gusto (lechuga, tomate, espinacas…)','Mostaza, sal, pimienta, orégano'],
+  pasos:['Sazona el pollo con sal, pimienta y orégano.','Cocina a la plancha 3-4 min por lado hasta dorar.','Tuesta el pan ligeramente.','Monta: una base de mostaza o tomate frito light, el pollo, el queso y la verdura.','Opcional: funde el queso poniendo el bocadillo abierto 1-2 min en microondas.'],
+  nota:'Con pan de proteínas aún mejor desde el punto de vista nutricional.'},
+
+{id:8,e:'🫘',t:'Guiso de Pollo con Legumbres',prot:'pollo',gras:'aove',hid:'legumbres',
+  tP:'Pollo / Pavo',tG:'Aceite de oliva',tH:'Legumbres (garbanzos, lentejas…)',min:'30',dif:'Media',
+  ing:['[X] g pechuga o muslo de pollo','[X] g legumbres cocidas (garbanzos, lentejas o alubias de bote)','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (espinacas, zanahoria, puerro…)','Caldo de pollo, ajo, cúrcuma, comino, sal'],
+  pasos:['Sella el pollo en trozos en el aceite caliente 5 min. Retira y reserva.','En el mismo recipiente, sofríe ajo y puerro 3 min.','Añade las especias y remueve 30 seg.','Incorpora las legumbres escurridas, el pollo y caldo justo para cubrir.','Cocina a fuego medio 15-20 min. Añade las espinacas los últimos 2 min.','Rectifica de sal y sirve.'],
+  nota:'Con lentejas de bote ya cocidas el guiso está listo en 20 minutos.'},
+
+{id:9,e:'🍝',t:'Pasta de Pollo con Nueces',prot:'pollo',gras:'frutos_secos',hid:'pasta',
+  tP:'Pollo / Pavo',tG:'Frutos secos / Semillas',tH:'Pasta integral',min:'20',dif:'Fácil',
+  ing:['[X] g pechuga de pollo o pavo','[X] g pasta integral (en crudo)','[X] g nueces o almendras troceadas','[X] g verdura al gusto (espinacas, tomate cherry, rúcula…)','Ajo, sal, pimienta negra, limón'],
+  pasos:['Cuece la pasta en agua con sal según instrucciones.','Cocina el pollo en tiras con sal y pimienta a la plancha.','En sartén sin aceite, tuesta las nueces 2-3 min a fuego bajo.','Mezcla la pasta con la verdura fresca (el calor la marchita).','Incorpora el pollo y las nueces.','Aliña con un chorrito de limón y pimienta negra generosa.'],
+  nota:'La pasta templada (no caliente) con verduras frescas es perfecta para tupper.'},
+
+{id:10,e:'🍔',t:'Hamburguesa Fitness de Ternera',prot:'ternera',gras:'queso',hid:'pan',
+  tP:'Ternera / Carne picada',tG:'Queso',tH:'Pan integral',min:'15',dif:'Fácil',
+  ing:['[X] g carne picada de ternera (5% grasa)','[X] g pan integral (panecillo o rebanadas)','[X] g queso (mozzarella, semi, gouda…)','[X] g verdura al gusto (lechuga, tomate, pepino…)','Sal, pimienta, ajo en polvo, cebolla en polvo'],
+  pasos:['Mezcla la carne con sal, pimienta, ajo en polvo y cebolla en polvo.','Forma una hamburguesa del grosor que prefieras.','Cocina a la plancha o sartén 3-4 min por lado a fuego alto (no presiones la carne).','Coloca el queso encima el último minuto y tapa para que se funda.','Tuesta el pan y monta con la verdura fresca.'],
+  nota:'Con carne de 5% de grasa el aporte de grasa queda controlado. Añade el queso para completar la fuente de grasa.'},
+
+{id:11,e:'🌮',t:'Burritos de Ternera con Aguacate',prot:'ternera',gras:'aguacate',hid:'tortillas',
+  tP:'Ternera / Carne picada',tG:'Aguacate',tH:'Tortillas de trigo',min:'20',dif:'Fácil',
+  ing:['[X] g ternera en tiras o carne picada','x[N] tortillas de trigo (40 g c/u)','[X] g aguacate maduro','[X] g verdura al gusto (pimiento, cebolla, maíz, lechuga…)','Pimentón ahumado, comino, ajo, sal, pimienta, limón'],
+  pasos:['Sazona la ternera con pimentón, comino, ajo, sal y pimienta.','Saltea en sartén a fuego alto 5-7 min (tiras) o hasta que esté hecha (picada).','Aplasta el aguacate con sal y unas gotas de limón.','Calienta las tortillas en sartén seca 30 seg por lado.','Rellena: aguacate, ternera, verdura y cierra el burrito.','Opcional: tuesta el burrito cerrado en sartén 1 min por lado.'],
+  nota:'Añadir salsa de yogur light + pepino rallado (tipo tzatziki) encaja perfectamente.'},
+
+{id:12,e:'🍝',t:'Boloñesa Integral',prot:'ternera',gras:'aove',hid:'pasta',
+  tP:'Ternera / Carne picada',tG:'Aceite de oliva',tH:'Pasta integral',min:'30',dif:'Fácil',
+  ing:['[X] g carne picada de ternera','[X] g pasta integral (en crudo)','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (zanahoria, apio, champiñones…)','Tomate triturado, ajo, cebolla, orégano, laurel, sal, pimienta'],
+  pasos:['Pica la cebolla y el ajo muy finos. Sofríe en el aceite 4 min.','Añade la zanahoria y champiñones rallados/picados. Cocina 3 min más.','Incorpora la carne picada, sube el fuego y sella rompiendo con espátula.','Añade el tomate, orégano y laurel. Cocina a fuego medio 20 min removiendo.','Cuece la pasta en agua con sal.','Sirve la pasta con la boloñesa. Puedes añadir unas hojas de albahaca.'],
+  nota:'La zanahoria rallada en la salsa añade dulzor natural y se mimetiza perfectamente.'},
+
+{id:13,e:'🥩',t:'Ternera con Patatas al Horno',prot:'ternera',gras:'aove',hid:'patata',
+  tP:'Ternera / Carne picada',tG:'Aceite de oliva',tH:'Patata / Boniato',min:'40',dif:'Fácil',
+  ing:['[X] g filete o entrecot de ternera magra','[X] g patata o boniato','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (pimientos, cebolla, brócoli…)','Romero, ajo, sal, pimienta'],
+  pasos:['Precalienta horno a 200°C.','Corta patatas en gajos o dados, mezcla con la mitad del aceite, ajo, romero y sal.','Hornea 30-35 min removiendo a mitad hasta dorar.','Saca las patatas y sube el horno a 220°C.','Sella el filete en sartén 2-3 min por lado con el aceite restante. Salpimienta.','Sirve el filete con las patatas y la verdura asada o salteada.'],
+  nota:'Para boniato reduce el tiempo de horno a 20-25 min.'},
+
+{id:14,e:'🫒',t:'Ternera con Aceitunas y Pasta',prot:'ternera',gras:'aceitunas',hid:'pasta',
+  tP:'Ternera / Carne picada',tG:'Aceitunas',tH:'Pasta integral',min:'25',dif:'Fácil',
+  ing:['[X] g ternera en tiras (solomillo, lomo…)','[X] g pasta integral (en crudo)','[X] g aceitunas negras o verdes en rodajas','[X] g verdura al gusto (pimiento, tomate cherry, espinacas…)','Ajo, tomate triturado, orégano, sal'],
+  pasos:['Cuece la pasta en agua con sal.','Sella la ternera en tiras en sartén caliente con ajo 4-5 min. Retira.','En el mismo aceite residual, añade tomate cherry y orégano.','Incorpora las aceitunas y calienta 2 min.','Mezcla todo con la pasta y añade la ternera.','Sirve con un toque de orégano seco.'],
+  nota:'Las aceitunas negras en rodajas de bote son la opción más rápida.'},
+
+{id:15,e:'🫘',t:'Ternera con Legumbres al Estilo Mexicano',prot:'ternera',gras:'aove',hid:'legumbres',
+  tP:'Ternera / Carne picada',tG:'Aceite de oliva',tH:'Legumbres (alubias, garbanzos…)',min:'20',dif:'Fácil',
+  ing:['[X] g carne picada de ternera','[X] g alubias negras o rojas cocidas (bote)','[X] ml aceite de oliva','[X] g verdura al gusto (pimiento, tomate, cebolla…)','Comino, pimentón, ajo en polvo, sal, pimienta'],
+  pasos:['Sofríe la cebolla y el pimiento en el aceite 4 min.','Añade la carne picada con el fuego alto. Rompe y cocina 5-6 min.','Sazona con comino, pimentón, ajo en polvo, sal y pimienta.','Incorpora las alubias escurridas y mezcla bien.','Cocina 3-4 min más para que se integren los sabores.','Sirve con un toque de zumo de limón por encima.'],
+  nota:'Añadir cilantro fresco al final lo transforma completamente.'},
+
+{id:16,e:'🐟',t:'Bacalao con Patatas al Ajillo',prot:'pescado_blanco',gras:'aove',hid:'patata',
+  tP:'Pescado blanco',tG:'Aceite de oliva',tH:'Patata / Boniato',min:'35',dif:'Media',
+  ing:['[X] g lomos de bacalao (fresco o desalado)','[X] g patata','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (pimiento verde y rojo, tomate…)','Ajo en láminas, perejil, sal, pimentón'],
+  pasos:['Cuece la patata en daditos en agua con sal 12-15 min. Escurre.','En sartén amplia, calienta el aceite y dora el ajo en láminas hasta que esté dorado. Retira ajo.','En el mismo aceite añade el bacalao con piel abajo, 3-4 min. Voltea y 2 min más.','Retira el bacalao. Añade las patatas al aceite con ajo y saltea 3 min.','Sirve las patatas de base, el bacalao encima y el ajo dorado por encima.','Decora con perejil picado y pimentón.'],
+  nota:'Con bacalao desalado el resultado es más sabroso. Desalado: 24 h en nevera con agua cambiada cada 8 h.'},
+
+{id:17,e:'🧀',t:'Merluza Gratinada con Arroz',prot:'pescado_blanco',gras:'queso',hid:'arroz',
+  tP:'Pescado blanco',tG:'Queso',tH:'Arroz integral',min:'25',dif:'Fácil',
+  ing:['[X] g filetes de merluza (o lubina, dorada)','[X] g arroz integral','[X] g queso mozzarella o parmesano rallado','[X] g verdura al gusto (espinacas, champiñones, puerro…)','Zumo de limón, sal, pimienta, orégano'],
+  pasos:['Cuece el arroz.','Coloca los filetes de merluza en bandeja de horno. Salpimenta y añade orégano.','Exprime limón por encima y añade el queso rallado cubriendo el pescado.','Hornea a 200°C durante 12-15 min hasta que el queso esté dorado.','Saltea o cuece la verdura al vapor.','Sirve con el arroz y la verdura.'],
+  nota:'La dorada y la lubina también quedan perfectas con este método.'},
+
+{id:18,e:'🐙',t:'Pulpo a la Gallega',prot:'pescado_blanco',gras:'aove',hid:'patata',
+  tP:'Pescado blanco (Pulpo)',tG:'Aceite de oliva',tH:'Patata',min:'20',dif:'Fácil',
+  ing:['[X] g pulpo cocido (de mercadona o similar, ya listo)','[X] g patata cocida','[X] ml aceite de oliva virgen extra','Pimentón de la Vera (dulce y/o picante), sal gruesa','[X] g verdura al gusto (opcional, ensalada verde)'],
+  pasos:['Cuece las patatas enteras o en rodajas en agua con sal hasta que estén tiernas (~15 min).','Calienta el pulpo en microondas o sartén con un chorrito de agua.','Coloca las patatas en rodajas en la base.','Añade el pulpo troceado con tijeras por encima.','Riega con el aceite, espolvorea sal gruesa y pimentón abundante.','Sirve en el momento, idealmente en plato de madera al estilo gallego.'],
+  nota:'El pulpo cocido envasado al vacío del super es perfecto para esta receta.'},
+
+{id:19,e:'🥑',t:'Bowl de Merluza y Aguacate',prot:'pescado_blanco',gras:'aguacate',hid:'arroz',
+  tP:'Pescado blanco',tG:'Aguacate',tH:'Arroz integral',min:'20',dif:'Fácil',
+  ing:['[X] g filetes de merluza o similar','[X] g arroz integral cocido','[X] g aguacate maduro','[X] g verdura al gusto (edamame, maíz, pepino, zanahoria rallada…)','Salsa de soja baja en sal, sésamo, jengibre (opcional), limón'],
+  pasos:['Cocina la merluza a la plancha con sal y pimienta 3-4 min por lado.','Trocea en dados una vez cocinada.','Corta el aguacate en dados, aliña con limón y sal.','Monta el bowl: arroz, merluza, aguacate y verduras.','Aliña con unas gotas de salsa de soja y sésamo.'],
+  nota:'Si usas salmón en lugar de merluza obtienes una versión estilo poke más clásica.'},
+
+{id:20,e:'🦪',t:'Arroz con Mejillones',prot:'pescado_blanco',gras:'aove',hid:'arroz',
+  tP:'Pescado blanco (Mejillones)',tG:'Aceite de oliva',tH:'Arroz integral',min:'25',dif:'Media',
+  ing:['[X] g mejillones frescos o congelados (ya abiertos)','[X] g arroz integral','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (pimiento, tomate, guisantes…)','Ajo, azafrán o cúrcuma, sal, perejil'],
+  pasos:['Sofríe ajo y pimiento en el aceite 3 min.','Añade el tomate rallado y cocina 4-5 min.','Incorpora el arroz y remueve 1 min para nacarar.','Añade el doble de agua (o caldo) con azafrán/cúrcuma y sal. Lleva a ebullición.','Baja el fuego, añade los mejillones y cocina 18-20 min tapado.','Añade los guisantes los últimos 3 min. Deja reposar 5 min y sirve con perejil.'],
+  nota:'Con caldo de pescado en lugar de agua el sabor se multiplica.'},
+
+{id:21,e:'🫒',t:'Merluza con Aceitunas y Patata',prot:'pescado_blanco',gras:'aceitunas',hid:'patata',
+  tP:'Pescado blanco',tG:'Aceitunas',tH:'Patata',min:'30',dif:'Fácil',
+  ing:['[X] g filetes de merluza','[X] g patata','[X] g aceitunas verdes o negras','[X] g verdura al gusto (tomate, cebolla, pimiento…)','Ajo, tomate triturado, orégano, sal'],
+  pasos:['Cuece la patata en rodajas en agua con sal 12 min. Escurre y coloca en bandeja.','Coloca los filetes de merluza sobre las patatas.','Mezcla tomate triturado, ajo picado, orégano, sal y vierte por encima.','Añade las aceitunas en rodajas por encima.','Hornea a 190°C durante 15-18 min hasta que el pescado esté hecho.'],
+  nota:'Puedes añadir alcaparras si las tienes para potenciar el sabor mediterráneo.'},
+
+{id:22,e:'🥚',t:'Tortilla Española Clásica',prot:'huevo',gras:'aove',hid:'patata',
+  tP:'Huevos',tG:'Aceite de oliva',tH:'Patata',min:'30',dif:'Media',
+  ing:['[X] huevos enteros (+ claras si quieres más proteína)','[X] g patata','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (cebolla, pimiento, espinacas…)','Sal'],
+  pasos:['Pela y corta la patata en rodajas finas. Haz lo mismo con la cebolla si la usas.','Confita la patata (y cebolla) en el aceite a fuego muy bajo 15-20 min.','Escurre la patata del aceite (guarda el aceite para otra preparación).','Bate los huevos con sal, añade la patata y mezcla bien.','En sartén antiadherente con unas gotas del aceite reservado, vierte la mezcla. Fuego medio.','Cuaja 3-4 min, voltea con plato y termina 2-3 min más. Debe quedar jugosa por dentro.'],
+  nota:'Con claras de huevo añadidas (50% huevo + 50% claras) reduces grasa y aumentas proteína.'},
+
+{id:23,e:'🥪',t:'Bocadillo de Huevo y Queso',prot:'huevo',gras:'queso',hid:'pan',
+  tP:'Huevos',tG:'Queso',tH:'Pan integral',min:'10',dif:'Fácil',
+  ing:['[X] huevos enteros o claras','[X] g pan integral (panecillo o rebanadas gruesas)','[X] g queso (mozzarella, queso de cabra, semi…)','[X] g verdura al gusto (tomate, lechuga, rúcula…)','Sal, pimienta, orégano'],
+  pasos:['Bate los huevos con sal y pimienta.','Cuaja en sartén antiadherente con spray a fuego medio-bajo. Puedes hacer revuelto o cuajada plana (para bocadillo).','Tuesta el pan.','Monta: queso + huevo cuajado + verdura fresca.','Opcional: funde el queso poniendo el bocadillo abierto 1 min en microondas.'],
+  nota:'Con rúcula y tomate cherry aplastado queda como un bocadillo gourmet.'},
+
+{id:24,e:'🐟',t:'Bowl de Atún con Aguacate y Arroz',prot:'huevo',gras:'aguacate',hid:'arroz',
+  tP:'Atún natural (lata)',tG:'Aguacate',tH:'Arroz integral',min:'10',dif:'Fácil',
+  ing:['[X] g atún natural en lata (escurrido)','[X] g arroz integral cocido','[X] g aguacate maduro','[X] g verdura al gusto (pepino, zanahoria, tomate, maíz…)','Salsa de soja baja en sal, sésamo, limón, jengibre rallado (opcional)'],
+  pasos:['Calienta el arroz o usa de tupper.','Corta el aguacate en dados y aliña con limón para evitar oxidación.','Escurre bien el atún.','Monta el bowl: arroz de base, atún, aguacate y verduras al gusto.','Aliña con salsa de soja, sésamo tostado y un poco de jengibre rallado.'],
+  nota:'Este bowl es ideal para preparar tupper. Guarda los ingredientes por separado y monta justo antes de comer.'},
+
+{id:25,e:'🍝',t:'Pasta con Atún al Ajillo',prot:'huevo',gras:'aove',hid:'pasta',
+  tP:'Atún natural (lata)',tG:'Aceite de oliva',tH:'Pasta integral',min:'15',dif:'Fácil',
+  ing:['[X] g atún natural en lata (escurrido)','[X] g pasta integral (en crudo)','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (tomate cherry, espinacas, pimiento…)','Ajo, guindilla (opcional), perejil, sal'],
+  pasos:['Cuece la pasta en agua con sal.','Calienta el aceite en sartén con ajo laminado y guindilla a fuego bajo 2-3 min.','Añade el tomate cherry partido por la mitad y cocina 3 min.','Incorpora la pasta escurrida (guarda 2 cucharadas del agua de cocción).','Añade el atún y mezcla bien. Añade el agua de cocción para ligar.','Sirve con perejil fresco picado.'],
+  nota:'El agua de cocción de la pasta es el secreto para que la salsa quede sedosa.'},
+
+{id:26,e:'🥑',t:'Tostadas de Jamón Serrano y Aguacate',prot:'huevo',gras:'aguacate',hid:'pan',
+  tP:'Jamón Serrano / Lomo embuchado',tG:'Aguacate',tH:'Pan integral',min:'8',dif:'Fácil',
+  ing:['[X] g jamón serrano o lomo embuchado (lonchas)','[X] g pan integral (rebanadas)','[X] g aguacate maduro','[X] g verdura al gusto (tomate, rúcula, germinados…)','Sal, pimienta negra, limón, orégano'],
+  pasos:['Tuesta el pan hasta que esté crujiente.','Aplasta el aguacate con tenedor, sazona con sal, pimienta y unas gotas de limón.','Unta el aguacate sobre las tostadas.','Coloca las lonchas de jamón o lomo encima.','Añade verdura fresca (tomate en rodajas, rúcula) y una pizca de orégano.'],
+  nota:'Para un aporte extra de proteína, añade un huevo pochado encima.'},
+
+{id:27,e:'🌮',t:'Quesadillas Proteicas de Claras',prot:'huevo',gras:'queso',hid:'tortillas',
+  tP:'Claras de huevo',tG:'Queso',tH:'Tortillas de trigo',min:'15',dif:'Fácil',
+  ing:['[X] ml claras de huevo (o [X] huevos)','x[N] tortillas de trigo (40 g c/u)','[X] g queso rallado (mozzarella, cheddar…)','[X] g verdura al gusto (pimiento, espinacas, tomate…)','Sal, pimienta, orégano'],
+  pasos:['Bate las claras con sal, pimienta y orégano.','Cuaja en sartén como un revuelto jugoso. Retira.','Calienta la tortilla en sartén seca.','Añade el queso rallado sobre una mitad de la tortilla.','Añade las claras y la verdura. Dobla la tortilla.','Cocina 1-2 min por lado hasta que el queso esté fundido y la tortilla crujiente.'],
+  nota:'Añadiendo espinacas crudas dentro, se marchitan solas con el calor del queso.'},
+
+{id:28,e:'🥓',t:'Wrap de Lomo Embuchado y Queso',prot:'huevo',gras:'queso',hid:'tortillas',
+  tP:'Lomo embuchado / Jamón',tG:'Queso',tH:'Tortillas de trigo',min:'8',dif:'Fácil',
+  ing:['[X] g lomo embuchado o jamón serrano','x[N] tortillas de trigo (40 g c/u)','[X] g queso (mozzarella, semi, queso de cabra…)','[X] g verdura al gusto (lechuga, tomate, pepino…)','Mostaza, pimienta'],
+  pasos:['Calienta la tortilla en sartén o microondas.','Unta con mostaza al gusto.','Coloca las lonchas de embutido y el queso.','Añade la verdura fresca.','Enrolla firmemente.','Opcional: tuesta el wrap cerrado en sartén 1 min por lado.'],
+  nota:'Frío de nevera también está buenísimo: perfecto para llevarlo.'},
+
+{id:29,e:'🥩',t:'Solomillo de Cerdo con Patatas al Horno',prot:'cerdo',gras:'aove',hid:'patata',
+  tP:'Solomillo de cerdo',tG:'Aceite de oliva',tH:'Patata / Boniato',min:'40',dif:'Fácil',
+  ing:['[X] g solomillo de cerdo','[X] g patata o boniato','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (brócoli, judías verdes, pimiento…)','Ajo, romero, tomillo, sal, pimienta, mostaza opcional'],
+  pasos:['Precalienta horno a 200°C.','Corta las patatas en gajos, aliña con la mitad del aceite, ajo, romero y sal.','Hornea las patatas 25-30 min.','Sella el solomillo entero en sartén con el aceite restante 5 min girando.','Únta con mostaza si quieres, coloca sobre las patatas los últimos 15 min de horno.','Deja reposar 5 min antes de cortar en medallones.'],
+  nota:'El solomillo de cerdo es la proteína más magra del cerdo, con muy poca grasa intramuscular.'},
+
+{id:30,e:'🌰',t:'Solomillo con Almendras y Arroz',prot:'cerdo',gras:'frutos_secos',hid:'arroz',
+  tP:'Solomillo de cerdo',tG:'Frutos secos',tH:'Arroz integral',min:'25',dif:'Fácil',
+  ing:['[X] g solomillo de cerdo en medallones','[X] g arroz integral','[X] g almendras laminadas o nueces','[X] g verdura al gusto (judías verdes, espárragos, zanahoria…)','Miel o mostaza, sal, pimienta, tomillo'],
+  pasos:['Cuece el arroz.','Tuesta las almendras en sartén sin aceite 2-3 min a fuego bajo. Reserva.','Cocina los medallones de solomillo a la plancha 3-4 min por lado.','En el último minuto, añade una cucharadita de mostaza o miel al solomillo.','Sirve el arroz con la verdura salteada y el solomillo encima.','Decora con las almendras tostadas por encima.'],
+  nota:'La combinación solomillo + miel + almendras es clásica y siempre funciona.'},
+
+{id:31,e:'🫘',t:'Solomillo con Legumbres',prot:'cerdo',gras:'aove',hid:'legumbres',
+  tP:'Solomillo de cerdo',tG:'Aceite de oliva',tH:'Legumbres',min:'25',dif:'Fácil',
+  ing:['[X] g solomillo de cerdo en medallones','[X] g garbanzos, lentejas o alubias cocidas','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (espinacas, pimiento, tomate…)','Ajo, pimentón ahumado, sal, comino'],
+  pasos:['Calienta el aceite en sartén y dora el ajo y el pimiento 3 min.','Añade las legumbres escurridas con pimentón y comino. Saltea 4 min.','Añade las espinacas y mezcla hasta que se marchiten.','En sartén paralela, cocina los medallones de solomillo 3-4 min por lado.','Sirve las legumbres de base con el solomillo encima.'],
+  nota:'Con una cucharada de caldo añadida a las legumbres quedan más jugosas.'},
+
+{id:32,e:'🐠',t:'Salmón al Horno con Arroz',prot:'salmon',gras:'aove',hid:'arroz',
+  tP:'Salmón / Pescado azul',tG:'Aceite de oliva',tH:'Arroz integral',min:'25',dif:'Fácil',
+  ing:['[X] g lomo de salmón','[X] g arroz integral','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (brócoli, espárragos, edamame…)','Limón, eneldo o perejil, ajo, sal, pimienta'],
+  pasos:['Precalienta horno a 190°C.','Coloca el salmón en bandeja con papel. Aliña con aceite, ajo, limón, sal y eneldo.','Hornea 12-15 min según grosor (o hasta que el centro esté opaco).','Cuece el arroz o caliéntalo si es de tupper.','Cuece la verdura al vapor o saltea.','Sirve el arroz, la verdura y el salmón. Exprime limón fresco al final.'],
+  nota:'El salmón también queda perfecto a la plancha 3-4 min por lado, si prefieres más rápido.'},
+
+{id:33,e:'🥑',t:'Bowl Hawaiano de Salmón (Poke)',prot:'salmon',gras:'aguacate',hid:'arroz',
+  tP:'Salmón / Pescado azul',tG:'Aguacate',tH:'Arroz integral',min:'20',dif:'Fácil',
+  ing:['[X] g salmón (fresco en dados o a la plancha)','[X] g arroz integral cocido','[X] g aguacate maduro','[X] g verdura al gusto (edamame, pepino, zanahoria, rábano…)','Salsa de soja baja en sal, sésamo tostado, jengibre, limón'],
+  pasos:['Si usas salmón crudo: corta en dados y marina 10 min en soja + limón + jengibre.','Si prefieres cocinado: cocina a la plancha 3 min por lado y trocea.','Calienta el arroz.','Corta el aguacate en dados y aliña con limón.','Monta el bowl: arroz, salmón, aguacate y verduras al gusto.','Aliña con soja, sésamo y un poco de jengibre.'],
+  nota:'El salmón crudo de calidad es seguro si lo has congelado previamente (-20°C, 24h).'},
+
+{id:34,e:'🍝',t:'Pasta Cremosa de Salmón y Queso',prot:'salmon',gras:'queso',hid:'pasta',
+  tP:'Salmón / Pescado azul',tG:'Queso (parmesano, queso fresco…)',tH:'Pasta integral',min:'20',dif:'Fácil',
+  ing:['[X] g lomo de salmón (o salmón ahumado)','[X] g pasta integral (en crudo)','[X] g queso fresco batido 0% o parmesano rallado','[X] g verdura al gusto (espinacas, tomate cherry, guisantes…)','Ajo, eneldo, limón, sal, pimienta'],
+  pasos:['Cuece la pasta en agua con sal. Guarda agua de cocción.','Cocina el salmón a la plancha 3-4 min por lado. Desmenuza.','En sartén, añade ajo picado, el queso fresco y un poco del agua de pasta.','Mezcla hasta crear una salsa ligera y cremosa.','Incorpora la pasta, el salmón desmenuzado y las espinacas.','Añade limón y eneldo. Sirve inmediatamente.'],
+  nota:'Con queso fresco batido 0% obtienes cremosidad con casi cero grasa añadida.'},
+
+{id:35,e:'🌰',t:'Pasta de Salmón con Nueces',prot:'salmon',gras:'frutos_secos',hid:'pasta',
+  tP:'Salmón / Pescado azul',tG:'Frutos secos',tH:'Pasta integral',min:'20',dif:'Fácil',
+  ing:['[X] g lomo de salmón','[X] g pasta integral (en crudo)','[X] g nueces troceadas (o almendras, anacardos…)','[X] g verdura al gusto (rúcula, espinacas, tomate…)','Ajo, aceite en spray, limón, pimienta negra, sal'],
+  pasos:['Cuece la pasta en agua con sal.','Cocina el salmón a la plancha 3-4 min por lado. Desmenuza.','Tuesta las nueces en sartén seca 2-3 min a fuego bajo.','Mezcla la pasta con el salmón y la rúcula (o verdura elegida).','Añade las nueces por encima.','Aliña con limón y pimienta negra generosa.'],
+  nota:'La rúcula cruda mezclada con pasta caliente queda perfecta: se ablanda pero mantiene su sabor.'},
+
+{id:36,e:'🌮',t:'Burritos de Salmón y Aguacate',prot:'salmon',gras:'aguacate',hid:'tortillas',
+  tP:'Salmón / Pescado azul',tG:'Aguacate',tH:'Tortillas de trigo',min:'15',dif:'Fácil',
+  ing:['[X] g salmón (a la plancha o ahumado)','x[N] tortillas de trigo (40 g c/u)','[X] g aguacate maduro','[X] g verdura al gusto (lechuga, pepino, zanahoria, maíz…)','Limón, sal, pimienta, sésamo opcional'],
+  pasos:['Cocina el salmón a la plancha 3-4 min por lado si es fresco. Deja templar.','Aplasta el aguacate con limón y sal.','Calienta las tortillas en sartén seca.','Unta la tortilla con aguacate, añade el salmón en trozos y la verdura.','Enrolla con firmeza. Espolvorea sésamo si tienes.'],
+  nota:'Con salmón ahumado directo del paquete es la versión más rápida (5 min).'},
+
+{id:37,e:'🥔',t:'Salmón con Boniato al Horno',prot:'salmon',gras:'aove',hid:'patata',
+  tP:'Salmón / Pescado azul',tG:'Aceite de oliva',tH:'Patata / Boniato',min:'35',dif:'Fácil',
+  ing:['[X] g lomo de salmón','[X] g boniato o patata','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (brócoli, judías verdes, espárragos…)','Miel, mostaza, ajo, sal, pimienta, tomillo'],
+  pasos:['Precalienta horno a 200°C.','Corta el boniato en dados, aliña con aceite, sal y tomillo. Hornea 25 min.','Mezcla miel + mostaza + ajo para hacer la marinada.','Coloca el salmón en la bandeja y unta con la marinada.','Los últimos 15 min del boniato, añade el salmón a la bandeja.','Hornea salmón 12-15 min hasta que esté hecho. Sirve todo junto.'],
+  nota:'La marinada miel-mostaza carameliza el salmón y equilibra su sabor intenso.'},
+
+{id:38,e:'🫘',t:'Ensalada de Atún y Garbanzos',prot:'salmon',gras:'aove',hid:'legumbres',
+  tP:'Atún / Caballa (lata)',tG:'Aceite de oliva',tH:'Legumbres (garbanzos)',min:'8',dif:'Fácil',
+  ing:['[X] g atún o caballa en lata (escurrido)','[X] g garbanzos cocidos (bote)','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (tomate, pepino, cebolla roja, pimiento…)','Vinagre de módena, orégano, sal, pimienta, perejil'],
+  pasos:['Escurre y aclara los garbanzos bajo el grifo.','Pica la verdura en dados pequeños.','Escurre bien el atún.','Mezcla todo en un bol: garbanzos, atún, verdura.','Aliña con el aceite, vinagre, orégano, sal y pimienta.','Deja reposar 5 min para que se integren sabores. Añade perejil picado.'],
+  nota:'Esta ensalada aguanta perfectamente en nevera 2-3 días. Ideal para batch cooking.'},
+
+{id:39,e:'🍞',t:'Tostadas de Sardinas y Aguacate',prot:'salmon',gras:'aguacate',hid:'pan',
+  tP:'Sardinas / Caballa (lata)',tG:'Aguacate',tH:'Pan integral',min:'8',dif:'Fácil',
+  ing:['[X] g sardinas en tomate o al natural (lata)','[X] g pan integral (rebanadas gruesas)','[X] g aguacate maduro','[X] g verdura al gusto (tomate, rúcula, cebolla roja…)','Limón, sal, pimienta, tabasco opcional'],
+  pasos:['Tuesta el pan bien crujiente.','Aplasta el aguacate con limón, sal y pimienta.','Unta el aguacate en las tostadas.','Coloca las sardinas escurridas encima.','Añade tomate en rodajas finas, cebolla roja y rúcula.','Unas gotas de limón extra y tabasco opcional.'],
+  nota:'Las sardinas en tomate son perfectas así: el tomate de la lata actúa de salsa.'},
+
+{id:40,e:'🐟',t:'Caballa con Arroz Integral',prot:'salmon',gras:'aove',hid:'arroz',
+  tP:'Caballa / Pescado azul',tG:'Aceite de oliva',tH:'Arroz integral',min:'20',dif:'Fácil',
+  ing:['[X] g caballa fresca o en conserva (al natural)','[X] g arroz integral','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (espárragos, judías verdes, tomate…)','Ajo, perejil, limón, sal, pimienta'],
+  pasos:['Cuece el arroz en agua con sal.','Si usas caballa fresca: cocina a la plancha 3-4 min por lado con sal.','Si usas de lata: escurre bien.','Saltea la verdura en el aceite con ajo 4-5 min.','Sirve el arroz con la verdura salteada y la caballa encima.','Exprime limón y añade perejil picado.'],
+  nota:'La caballa en conserva al natural es una de las proteínas más económicas y nutritivas.'},
+
+{id:41,e:'🥚',t:'Revuelto de Claras con Boniato y Champiñones',prot:'huevo',gras:'aove',hid:'patata',
+  tP:'Claras de huevo',tG:'Aceite de oliva',tH:'Patata / Boniato',min:'25',dif:'Fácil',
+  ing:['[X] ml claras de huevo (o [X] huevos)','[X] g boniato o patata','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (champiñones, espinacas, tomate…)','Sal, pimienta, cúrcuma opcional'],
+  pasos:['Cuece el boniato en dados al microondas 5-6 min con sal o en sartén con el aceite 10-12 min.','Añade los champiñones (u otra verdura) a la sartén con el boniato. Saltea 3-4 min.','Bate las claras con sal y pimienta (y cúrcuma para color dorado).','Vierte las claras sobre la sartén y remueve a fuego medio hasta que cuajen a tu gusto.','Sirve inmediatamente.'],
+  nota:'Con cúrcuma las claras adquieren un color dorado que las hace mucho más apetecibles visualmente.'},
+
+{id:42,e:'🐟',t:'Bacalao con Arroz y Verduras',prot:'pescado_blanco',gras:'aove',hid:'arroz',
+  tP:'Pescado blanco (Bacalao)',tG:'Aceite de oliva',tH:'Arroz integral',min:'25',dif:'Fácil',
+  ing:['[X] g lomos de bacalao fresco o desalado','[X] g arroz integral','[X] ml aceite de oliva virgen extra','[X] g verdura al gusto (puerro, pimiento, zanahoria…)','Ajo, laurel, sal, perejil, pimentón'],
+  pasos:['Cuece el arroz en caldo de verdura si tienes, para más sabor.','Sofríe ajo y puerro en el aceite 4 min.','Añade la zanahoria y pimiento en brunoise. Cocina 4 min.','Coloca el bacalao encima de las verduras, añade pimentón y tapa.','Cocina a fuego medio 8-10 min hasta que el bacalao esté hecho.','Sirve el bacalao con su salsa sobre el arroz.'],
+  nota:'El bacalao desalado aporta mucho más sabor que el fresco, vale la pena prepararlo con antelación.'},
+
+{id:43,e:'🥩',t:'Solomillo con Aceitunas y Patata',prot:'cerdo',gras:'aceitunas',hid:'patata',
+  tP:'Solomillo de cerdo',tG:'Aceitunas',tH:'Patata',min:'35',dif:'Fácil',
+  ing:['[X] g solomillo de cerdo en medallones','[X] g patata','[X] g aceitunas verdes o negras','[X] g verdura al gusto (judías verdes, espinacas…)','Tomate triturado, ajo, romero, sal, pimienta'],
+  pasos:['Cuece la patata en dados en agua con sal 12-15 min. Escurre.','Sella los medallones de solomillo en sartén caliente 3 min por lado. Retira.','En la misma sartén, añade ajo, tomate triturado y romero. Cocina 5 min.','Incorpora las aceitunas en rodajas.','Añade los medallones y la patata a la salsa. Calienta 3 min.','Sirve con la verdura salteada o al vapor.'],
+  nota:'El solomillo de cerdo admite muy bien las salsas porque es una carne muy suave.'},
+
+{id:44,e:'🫘',t:'Ensalada Tibia de Pollo con Legumbres y Aceitunas',prot:'pollo',gras:'aceitunas',hid:'legumbres',
+  tP:'Pollo / Pavo',tG:'Aceitunas',tH:'Legumbres (lentejas, garbanzos…)',min:'15',dif:'Fácil',
+  ing:['[X] g pechuga de pollo o pavo','[X] g lentejas o garbanzos cocidos (bote)','[X] g aceitunas','[X] g verdura al gusto (tomate, pimiento, lechuga, pepino…)','Aceite en spray, vinagre, orégano, sal, pimienta'],
+  pasos:['Cocina el pollo a la plancha, déjalo reposar 2 min y córtalo en dados.','Aclara las legumbres bajo el grifo.','Pica la verdura al gusto.','Monta la ensalada: verduras, legumbres, pollo en dados y aceitunas.','Aliña con vinagre, orégano, sal y pimienta (aceite en spray mínimo ya que las aceitunas aportan grasa).'],
+  nota:'Esta ensalada tibia aguanta perfectamente en tupper de nevera para el día siguiente.'},
+
+{id:45,e:'🥚',t:'Wrap de Atún y Aguacate',prot:'huevo',gras:'aguacate',hid:'tortillas',
+  tP:'Atún natural (lata)',tG:'Aguacate',tH:'Tortillas de trigo',min:'10',dif:'Fácil',
+  ing:['[X] g atún natural en lata (escurrido)','x[N] tortillas de trigo (40 g c/u)','[X] g aguacate maduro','[X] g verdura al gusto (lechuga, tomate, maíz, pepino…)','Limón, sal, pimienta, mostaza opcional'],
+  pasos:['Escurre bien el atún.','Aplasta el aguacate con limón y sal.','Calienta las tortillas en sartén seca.','Unta la tortilla con aguacate, añade el atún y la verdura.','Sazona con pimienta y un toque de mostaza si quieres.','Enrolla y listo.'],
+  nota:'Ideal para preparar rápido: 10 minutos y ya tienes una comida completa.'}
+,
+{id:46,e:'🍕',t:'Pizza Proteica Rápida',prot:'pollo',gras:'queso',hid:'tortillas',
+  tP:'Pollo / Atún / Jamón',tG:'Queso mozzarella',tH:'Tortillas de trigo',min:'15',dif:'Fácil',
+  ing:['[X] g pechuga de pollo cocinada (o atún escurrido, o jamón york)','x[N] tortillas de trigo (40 g c/u) — base de la pizza','[X] g mozzarella light rallada','Tomate frito sin azúcar añadido al gusto','Orégano, ajo en polvo, albahaca, pimienta','[X] g verdura al gusto (pimiento, champiñones, espinacas…)'],
+  pasos:['Precalienta el horno a 220°C (o airfryer a 200°C).','Coloca las tortillas sobre papel de horno en bandeja plana.','Unta cada tortilla con tomate frito. Añade ajo en polvo y orégano.','Reparte el pollo (o atún/jamón) en trozos por encima.','Añade la verdura que quieras (champiñones, pimiento en tiras…).','Cubre con mozzarella rallada generosamente.','Hornea 8-10 min (airfryer 6-7 min) hasta que el queso esté fundido y dorado.','Añade albahaca fresca o rúcula justo al sacar del horno.'],
+  nota:'En airfryer queda con la base crujiente perfecta. Para base más gruesa, apila 2 tortillas.'},
+
+{id:47,e:'🍔',t:'Hamburguesa Gourmet Fitness',prot:'ternera',gras:'queso',hid:'pan',
+  tP:'Ternera picada magra (5%)',tG:'Queso cheddar / gouda / semi',tH:'Pan brioche integral o normal',min:'15',dif:'Fácil',
+  ing:['[X] g carne picada de ternera magra (5% grasa)','[X] g pan para hamburguesa (brioche integral o normal)','[X] g queso cheddar o gouda (1-2 lonchas)','[X] g verdura al gusto (lechuga, tomate, cebolla caramelizada, pepino…)','Sal, pimienta negra, ajo en polvo, cebolla en polvo, pimentón ahumado','Mostaza dijon, ketchup sin azúcar (opcional)'],
+  pasos:['Mezcla la carne con sal, pimienta, ajo en polvo, cebolla en polvo y pimentón ahumado.','Forma la hamburguesa con las manos húmedas — grosor 2 cm. Haz una pequeña hendidura en el centro para que no se abombe.','Cocina en sartén de hierro o plancha a fuego MUY alto 3-4 min por lado. NO muevas ni presiones la carne.','El último minuto, coloca el queso encima y tapa con una tapa o trozo de papel albal para fundir.','Tuesta el pan 1 min en la misma sartén.','Monta: pan, mostaza, lechuga, tomate, cebolla, hamburguesa con queso, pepino y salsa.'],
+  nota:'El secreto está en el fuego muy alto y no tocar la carne. Se forma la costra que sella los jugos dentro.'},
+
+{id:48,e:'🍰',t:'Tarta de Queso Proteica sin Azúcar',prot:'huevo',gras:'queso',hid:'postre',
+  tP:'Huevos + Queso fresco batido 0%',tG:'Queso crema light',tH:'Postre especial',min:'35',dif:'Media',
+  ing:['[X] g queso fresco batido 0% (o quark, o skyr)','[X] g queso crema light (tipo philadelphia light)','[X] huevos enteros','Edulcorante al gusto (eritritol, stevia, xilitol — equivalente a 80-100 g azúcar)','1 cucharadita de esencia de vainilla','1 cucharadita de maicena (opcional — para textura más firme)','Pizca de sal','[X] g frutos rojos para acompañar (opcional)'],
+  pasos:['Precalienta horno a 180°C. Prepara un molde redondo (18-20 cm) engrasado con spray.','Bate los huevos con el edulcorante hasta integrar bien.','Añade el queso fresco batido y el queso crema. Bate con varillas hasta obtener una mezcla homogénea y sin grumos.','Añade la vainilla, la maicena y la pizca de sal. Mezcla.','Vierte la mezcla en el molde.','Hornea 25-30 min — el centro debe quedar ligeramente tembloroso al mover el molde (se asienta al enfriar).','Deja enfriar a temperatura ambiente y después mínimo 2 horas en nevera.','Sirve con frutos rojos frescos por encima.'],
+  nota:'Sin maicena queda más cremosa y tipo "La Viña". Con maicena más firme y cortable. Ambas opciones están buenísimas. La tarta MEJORA reposando una noche en nevera.'},
+
+{id:49,e:'🍫',t:'Mug Cake de Chocolate sin Azúcar (Microondas)',prot:'huevo',gras:'queso',hid:'postre',
+  tP:'Claras de huevo + Huevo',tG:'Cacao puro 100%',tH:'Postre especial',min:'5',dif:'Fácil',
+  ing:['[X] ml claras de huevo (o 1-2 huevos enteros)','[X] g copos de avena molidos (harina de avena) o [X] g harina de almendra','[X] g cacao puro en polvo sin azúcar (100%)','Edulcorante al gusto (eritritol, stevia…)','1/2 cucharadita de levadura química (Royal)','1-2 cucharadas de leche desnatada o bebida vegetal','1 cucharadita de esencia de vainilla','Pizca de sal','Opcional: [X] g pepitas de chocolate negro sin azúcar encima'],
+  pasos:['En una taza o bol apto para microondas (capacidad ≥300 ml), mezcla los ingredientes secos: avena molida, cacao, edulcorante, levadura y sal.','Añade las claras (o huevos), la leche y la vainilla.','Mezcla bien con tenedor hasta que no queden grumos.','Añade las pepitas de chocolate encima si quieres.','Microondas a 800W durante 90 segundos. Comprueba — si el centro está líquido, 20-30 segundos más.','Deja reposar 1 minuto dentro del micro antes de comer (sigue cocinándose).','Come directamente de la taza. Puedes añadir una cucharada de yogur griego encima.'],
+  nota:'La clave: NO sobrecocinar. Debe quedar húmedo por dentro, no seco. Si a los 90s está firme por arriba y el centro cede al presionar, es perfecto. Con harina de almendra queda más jugoso y rico en grasa saludable.'}
+
+];
+
+let filtProt='', filtHid='', filtSearch='';
+
+function setProt(el,v){
+  document.querySelectorAll('#filProt .fil-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on'); filtProt=v; filtrar();
+}
+function setHid(el,v){
+  document.querySelectorAll('#filHid .fil-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on'); filtHid=v; filtrar();
+}
+
+function filtrar(){
+  filtSearch=document.getElementById('buscador').value.toLowerCase();
+  const vis=R.filter(r=>{
+    if(filtProt && r.prot!==filtProt)return false;
+    if(filtHid && r.hid!==filtHid)return false;
+    if(filtSearch && !r.t.toLowerCase().includes(filtSearch) && !r.tP.toLowerCase().includes(filtSearch))return false;
+    return true;
+  });
+  render(vis);
+}
+
+function toggle(id){
+  const c=document.getElementById('c'+id);
+  c.classList.toggle('open');
+}
+
+function tagGras(g){
+  const m={aove:'🫒 Aceite AOVE',queso:'🧀 Queso',aguacate:'🥑 Aguacate',frutos_secos:'🌰 Frutos secos',aceitunas:'🫒 Aceitunas',chocolate:'🍫 Chocolate 85%'};
+  return m[g]||g;
+}
+function tagHid(h){
+  const m={arroz:'🍚 Arroz integral',pasta:'🍝 Pasta integral',patata:'🥔 Patata/Boniato',legumbres:'🫘 Legumbres',pan:'🍞 Pan integral',tortillas:'🌮 Tortillas',postre:'🍰 Postre especial'};
+  return m[h]||h;
+}
+
+// Versión pública: sin cantidades. Cada persona tiene las suyas.
+function sinCantidad(i){
+  const s=i.replace(/x?\[[XN]\]\s*(g|ml)?\s*(de\s+)?/g,'').replace(/\s{2,}/g,' ').trim();
+  return s.charAt(0).toUpperCase()+s.slice(1);
+}
+
+function render(lista){
+  const g=document.getElementById('grid');
+  document.getElementById('statVisible').textContent=lista.length;
+  if(!lista.length){
+    g.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><b>Sin resultados</b>Prueba con otros filtros.</div>';
+    return;
+  }
+  g.innerHTML=lista.map(r=>`
+<div class="card" id="c${r.id}">
+  <div class="card-photo-wrap">
+    <div class="card-photo-fallback">${r.e}</div>
+    <img class="card-photo-img" loading="lazy" src="${FOTOS[r.id]}" alt="${r.t}"
+      onload="this.classList.add('loaded')"
+      onerror="this.style.display='none'">
+    <div class="card-badge">⏱ ${r.min} min · ${r.dif}</div>
+  </div>
+  <div class="card-top" style="padding-top:14px">
+    <div class="card-emoji" style="font-size:28px">${r.e}</div>
+    <div class="card-info">
+      <div class="card-title">${r.t}</div>
+      <div class="card-tags">
+        <span class="tag tag-p">${r.tP}</span>
+        <span class="tag tag-g">${tagGras(r.gras)}</span>
+        <span class="tag tag-h">${tagHid(r.hid)}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-expand-btn" onclick="toggle(${r.id})">
+    <span>Ver receta completa</span><span class="chevron">▼</span>
+  </div>
+  <div class="card-body">
+    <div class="verdura-strip">🥦 Añade siempre verdura al gusto</div>
+    <div class="ing-section">
+      <div class="ing-title">Ingredientes</div>
+      <div class="ing-list">
+        ${r.ing.map(i=>'<div class="ing-item">'+sinCantidad(i)+'</div>').join('')}
+      </div>
+    </div>
+    <div class="ing-section">
+      <div class="ing-title" style="margin-top:14px">Preparación</div>
+      <div class="pasos-list">
+        ${r.pasos.map(p=>`<div class="paso"><div class="paso-n"></div><span>${p}</span></div>`).join('')}
+      </div>
+    </div>
+    ${r.nota?`<div class="nota-receta"><b>💡 Nota:</b> ${r.nota}</div>`:''}
+  </div>
+</div>`).join('');
+
+  // Fix step numbers (CSS counter doesn't work with innerHTML)
+  document.querySelectorAll('.paso-n').forEach((el,i)=>{
+    const siblings=[...el.closest('.pasos-list').querySelectorAll('.paso-n')];
+    el.textContent=siblings.indexOf(el)+1;
+  });
+}
+
+
+function descargarPDF(){
+  // Portada Yaronska
+  const visible=document.querySelectorAll('.card').length;
+  const portada=document.createElement('div');
+  portada.id='pdf-portada';
+  portada.style.cssText='width:210mm;height:296mm;background:#FFD60A;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;page-break-after:always;break-after:page;flex-shrink:0';
+  portada.innerHTML=`
+    <div style="font-size:72px;margin-bottom:16px">🍽️</div>
+    <div style="font-size:52px;font-weight:900;letter-spacing:-2px;line-height:1">YARONSKA</div>
+    <div style="font-size:16px;font-weight:600;margin-top:10px;opacity:.65;letter-spacing:2px">LIBRO DE RECETAS FITNESS</div>
+    <div style="margin-top:32px;width:60px;height:4px;background:#000;border-radius:2px"></div>
+    <div style="margin-top:20px;font-size:13px;font-weight:700;opacity:.55">${visible} recetas · Come con gusto 🌱</div>
+  `;
+  const grid=document.querySelector('.grid');
+  grid.prepend(portada);
+  // Expandir todas
+  document.querySelectorAll('.card').forEach(c=>c.classList.add('open'));
+  window.print();
+  setTimeout(()=>{
+    document.querySelectorAll('.card').forEach(c=>c.classList.remove('open'));
+    portada.remove();
+  },2500);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('statTotal').textContent=R.length;
+  filtrar();
+});
+</script>
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
