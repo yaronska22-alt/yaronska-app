@@ -35,6 +35,7 @@ function resolveFile(p) {
   if (p === '/finde' || p === '/finde/') return path.join(ROOT, 'bonus', 'guia-eventos.html');   // enlace público de la Guía de Eventos Sociales (palabra FINDE, sin login)
   if (p === '/barriga' || p === '/barriga/') return path.join(ROOT, 'bonus', 'barriga.html');   // enlace público de la calculadora «¿Cuánto tardas en bajar la barriga?» (palabra BARRIGA, sin login)
   if (p === '/recetas' || p === '/recetas/') return path.join(ROOT, 'bonus', 'recetas.html');   // enlace público del Libro de Recetas (palabra RECETAS, sin login; fotos en bonus/recetas/)
+  if (p === '/rutina' || p === '/rutina/') return path.join(ROOT, 'bonus', 'rutina.html');   // enlace público del Plan Full Body 2 Días (palabra RUTINA, sin login)
   if (p === '/kcal' || p === '/kcal/') return path.join(ROOT, 'bonus', 'kcal.html');   // enlace público de la calculadora de calorías diarias (palabra KCAL, sin login)
   const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT)) return null;
