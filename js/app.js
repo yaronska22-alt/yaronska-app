@@ -839,7 +839,7 @@ async function refreshList(){
   CL=clients.map(c=>{const a=A[c.id]||{};const f=c.ficha||{};
     return {id:c.id,email:c.email,ficha:f,adm:a,linked:!!c.user_id,name:(f.nombre||'').trim()||c.email,foto:(c.prefs||{}).foto||'',fase:c.fase,semana:c.semana,
       renov:nextRenewal({renov:a.renovacion||'',tipo:a.tipo||'',alta:a.alta||''}),estado:a.estado||'active',seen:c.last_seen||null,...statusOf(L[c.id]),
-      wk:wkState(LC[c.id]||null,a.pautado_at||null,true),planF:c.plan_fecha||null,calcAt:DC[c.id]||null,modo:(c.prefs||{}).modo||null}});
+      wk:wkState(LC[c.id]||null,a.pautado_at||null,true),planF:c.plan_fecha||null,planAt:c.plan_at||null,calcAt:DC[c.id]||null,modo:(c.prefs||{}).modo||null}});
 }
 // Semana del cliente: ¿ha mandado revisión en los últimos 7 días? ¿la he revisado? ¿le he pautado el entreno después?
 function wkState(ck,pAt,hasRut){const lim=iso(daysAgo(7));const recent=ck&&ck.fecha>=lim?ck:null;
@@ -856,9 +856,18 @@ function wkChips(w,dl){if(!w)return '';let t;
   return `<span class="wkc">${t}${dlChip(dl)}</span>`}
 // ---- cuándo le cambié la dieta por última vez (plan enviado a su app)
 const daysSince=d=>Math.round((new Date(iso(new Date())+'T12:00')-new Date(String(d).slice(0,10)+'T12:00'))/864e5);
-function dietChip(pf,calcAt){if(!pf)return `<span class="wkc"><i class="wk-n">🍽️ Sin dieta enviada</i></span>`;const n=daysSince(pf);
-  const pend=calcAt&&calcAt.slice(0,10)>pf?' · cambios sin enviar':'';
-  return `<span class="wkc"><i class="${n>=28?'wk-b':n>=14?'wk-t':'wk-n'}" title="Último plan enviado a su app: ${fdate(pf)}">🍽️ Dieta ${n===0?'cambiada hoy':n===1?'cambiada ayer':'sin cambios hace '+n+' días'}${pend}</i></span>`}
+// Huella del protocolo de la Calculadora: si cambia después de enviar el plan, hay cambios sin enviar
+function protoH(c){const t=JSON.stringify(c&&c.protocol||null);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)}
+function dietPend(live,s){const pc=live?S.planCalc:null;
+  if(live&&pc&&pc.ph&&CALC.ph[CUR.id])return pc.ph!==CALC.ph[CUR.id];
+  const at=live&&pc?pc.at:s.planAt,ca=s.calcAt;if(!ca)return false;
+  if(at)return Date.parse(ca)-Date.parse(at)>90000;const pf=live&&pc?pc.fecha:s.planF;return !!pf&&ca.slice(0,10)>pf}
+function dietChip(pf,pend){const P=pend?'<i class="wk-t" title="Has tocado su dieta en la Calculadora y aún no has pulsado «Enviar plan a la app»">⚠️ Cambios sin enviar</i>':'';
+  if(!pf)return `<span class="wkc"><i class="wk-n">🍽️ Sin dieta enviada</i>${P}</span>`;const n=daysSince(pf);
+  return `<span class="wkc"><i class="${n<=7?'wk-d':n>=28?'wk-b':n>=14?'wk-t':'wk-n'}" title="Último plan enviado a su app: ${fdate(pf)}">${n<=7?'✅':'🍽️'} Dieta ${n===0?'cambiada hoy':n===1?'cambiada ayer':n<=7?'cambiada hace '+n+' días':'sin cambios hace '+n+' días'}</i>${P}</span>`}
+// Entreno pautado en los últimos 7 días (se ve aunque aún no haya mandado la revisión)
+function pauChip(pAt){if(pAt&&pAt.slice(0,10)>=iso(daysAgo(6)))return `<span class="wkc"><i class="wk-d" title="Pautado el ${fdate(pAt.slice(0,10))}">✅ Entreno pautado · ${fmtDM(pAt)}</i></span>`;
+  return `<span class="wkc"><i class="wk-n">🏋️ Entreno sin pautar esta semana</i></span>`}
 // ---- semanas sin descarga
 const monOf=d=>{const x=new Date(d.slice(0,10)+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
 function dlInfo(desc,alta){const thisMon=monOf(iso(new Date()));
@@ -915,10 +924,12 @@ function weekPanel(){const w=liveWk(),dl=liveDl();
   else{dt=`Lleva <b>${dl.n} semana${dl.n===1?'':'s'}</b> entrenando sin descarga (${dl.alta?'desde el alta':'última descarga: semana del '+fmtDM(dl.desde)}).${dl.n>=5?' <b>Toca valorar una descarga</b> (cada 4-6 semanas).':''}`;cls=dl.n>=7?'bad':dl.n>=5?'todo':'none'}
   const s3=step(cls,'🔋 Descarga',dt,`<div class="row" style="gap:6px;margin-top:6px"><button class="btn ghost sm" type="button" onclick="setDescarga('this')">Esta semana es descarga</button><button class="btn ghost sm" type="button" onclick="setDescarga('next')">La próxima es descarga</button><input type="date" title="Otra fecha" value="${FICHA.descargaAt||''}" onchange="setDescarga(this.value)" style="padding:4px 6px"></div>`);
   return `<div class="panel wkp"><span class="lbl">Esta semana con ${esc(CLIENT.name.split(' ')[0])}</span><div class="wkp-g">${s1}${s2}${s3}</div></div>`}
+// Repinta solo el cuadrado del cliente abierto en la lista
+function itemRefresh(){if(!CUR)return;const s=CL.find(x=>x.id===CUR.id);const el=document.querySelector(`.citem[data-id="${CUR.id}"]`);if(s&&el)el.outerHTML=coachItem(s)}
 function coachItem(s){
   const live=CUR&&s.id===CUR.id;const name=live?CLIENT.name:s.name;const foto=live?S.profile.foto:s.foto;
   const ren=live?nextRenewal(FICHA):s.renov;const fase=live?S.phase:s.fase,sem=live?S.week:s.semana;
-  return `<button type="button" class="citem ${s.id===coachSel?'on':''}" onclick="selectClient('${s.id}')"><span class="av">${foto?`<img src="${foto}" alt="">`:esc((name[0]||'?').toUpperCase())}</span><div><b>${esc(name)}</b><small>${esc(phOf(live?FICHA:s.ficha,fase).n)} · sem ${sem}</small>${ren?`<small style="display:block">Renueva: ${new Date(ren+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</small>`:''}${s.linked?`<small style="display:block" id="seen-${s.id}">${seenBadge(s.seen)}</small>`:''}${wkChips(live?liveWk():s.wk,live?liveDl():dlInfo((s.adm||{}).descarga_at||'',(s.adm||{}).alta||''))}${modoChip(live?S.profile:{modo:s.modo})}${dietChip(live?(S.planCalc&&S.planCalc.fecha)||s.planF:s.planF,s.calcAt)}</div><span class="st ${s.linked?s.st:'warn'}">${!s.linked?'Sin activar':s.st==='ok'?'Al día':esc(s.t)}</span></button>`;
+  return `<button type="button" class="citem ${s.id===coachSel?'on':''}" data-id="${s.id}" onclick="selectClient('${s.id}')"><span class="av">${foto?`<img src="${foto}" alt="">`:esc((name[0]||'?').toUpperCase())}</span><div><b>${esc(name)}</b><small>${esc(phOf(live?FICHA:s.ficha,fase).n)} · sem ${sem}</small>${ren?`<small style="display:block">Renueva: ${new Date(ren+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</small>`:''}${s.linked?`<small style="display:block" id="seen-${s.id}">${seenBadge(s.seen)}</small>`:''}${wkChips(live?liveWk():s.wk,live?liveDl():dlInfo((s.adm||{}).descarga_at||'',(s.adm||{}).alta||''))}${modoChip(live?S.profile:{modo:s.modo})}${pauChip(live?FICHA.pautadoAt:(s.adm||{}).pautado_at)}${dietChip(live?(S.planCalc&&S.planCalc.fecha)||s.planF:s.planF,dietPend(live,s))}</div><span class="st ${s.linked?s.st:'warn'}">${!s.linked?'Sin activar':s.st==='ok'?'Al día':esc(s.t)}</span></button>`;
 }
 async function selectClient(id){
   refreshItem();PDRAFT={};
@@ -1310,7 +1321,7 @@ function setNext(n,k){const g=id=>{const el=document.getElementById(id);return e
   if(!nota&&!sets.some(x=>x.kg||x.reps||x.int||x.nota)&&!sets.some(x=>x.t)){delete S.next[K]}
   else S.next[K]=Object.assign({sets,nota,ts:Date.now(),fix:fx?fx.checked:true},PAUTA_MODE==='lunes'?{from:nextMonday()}:{});
   const RE=S.next[K]&&S.next[K].fix&&routineEx(K,(S.hist[n]||[]).length?(S.hist[n][S.hist[n].length-1]||{}).day:undefined);if(RE)pautaARutina(RE,S.next[K]);
-  FICHA.pautadoAt=new Date().toISOString();save();toast((RE?'Rutina actualizada · ':'')+(PAUTA_MODE==='lunes'?'Pautado: lo verá desde el lunes '+new Date(nextMonday()+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'Pautado para su próximo entreno'));refreshItem();renderCoach()}
+  FICHA.pautadoAt=new Date().toISOString();save();setTimeout(itemRefresh);toast((RE?'Rutina actualizada · ':'')+(PAUTA_MODE==='lunes'?'Pautado: lo verá desde el lunes '+new Date(nextMonday()+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'Pautado para su próximo entreno'));refreshItem();renderCoach()}
 // copia la pauta a su rutina; los huecos vacíos de la pauta mantienen lo que ya tenía. Si es «desde el lunes», guarda lo de antes en e.ant para que el cliente no lo vea cambiado esta semana
 function pautaARutina(e,P){const base=exSets(e);const L=base[base.length-1]||{t:'',kg:e.kg||'',reps:e.r,rpe:e.rir,rest:e.rest,nota:''};
   if(P.from&&iso(new Date())<P.from){if(!e.ant||e.ant.hasta<=iso(new Date()))e.ant={s:e.s,sets:e.sets?clone(e.sets):e.sets,kg:e.kg,r:e.r,rir:e.rir,hasta:P.from};else e.ant.hasta=P.from}else delete e.ant;
@@ -1349,7 +1360,7 @@ window.addEventListener('message',async e=>{if(e.origin!==location.origin||!e.da
 });
 // La Calculadora original (calc/index.html) va en un marco que no se recarga al cambiar de pestaña.
 // Guarda sus datos de cada cliente en la tabla diet_calc; «Enviar plan a la app» pasa el protocolo al cliente.
-let CALC={frame:null,ready:false,forId:null,saveT:null,pending:null,exportCb:null,full:false};
+let CALC={ph:{},frame:null,ready:false,forId:null,saveT:null,pending:null,exportCb:null,full:false};
 function calcWrap(){let w=document.getElementById('calcWrap');if(!w){w=document.createElement('div');w.id='calcWrap';w.hidden=true;
   w.innerHTML=`<div class="calc-bar"><span class="lbl" style="color:var(--y)">Calculadora · <span id="calcWho"></span></span><button class="btn ghost sm" type="button" onclick="calcFull(false)">✕ Salir de pantalla completa</button></div>`;
   document.body.appendChild(w)}return w}
@@ -1395,7 +1406,7 @@ async function calcLoad(){
   if(!data){data={id,name:CLIENT.name,desc:'',createdAt:new Date().toISOString(),
     data:{sex:FICHA.sexo==='Mujer'?'female':'male',age:ageOf(FICHA.nac)||30,height:+FICHA.altura||175,weight:lastW||75,activity:1.55,trainingDays:(FICHA.dias||[]).length||4,steps:+FICHA.pasosT||8000,metabolism:1,meals:4,goal:FICHA.objetivo==='ganar'?'0.10':'-0.15',dietType:'standard',proteinPerKg:1.8},
     notes:'',history:[],mealPlan:null,measurements:[]}}
-  data.id=id;data.name=CLIENT.name;
+  data.id=id;data.name=CLIENT.name;CALC.ph[id]=protoH(data);
   calcPost({type:'load',client:data,customFoods:Array.isArray(foods)?foods:[],tab:'protocol'});
 }
 async function calcFlush(){if(CALC.pending){clearTimeout(CALC.saveT);const p=CALC.pending;CALC.pending=null;try{await db.saveDietCalc(p.id,p.client);if(p.foods)await db.setSetting('customFoods',p.foods)}catch(e){CALC.pending=p;toast('No se ha podido guardar la dieta. Lo reintento…');CALC.saveT=setTimeout(calcFlush,6000)}}}
@@ -1405,7 +1416,7 @@ window.addEventListener('message',e=>{
   if(m.type==='ready'){CALC.ready=true;const l=document.getElementById('calcLoading');if(l)l.remove();calcLoad()}
   if(m.type==='loaded'&&CALC.loadedCb){const cb=CALC.loadedCb;CALC.loadedCb=null;cb()}
   if(m.type==='loaded'){const l=document.getElementById('calcLoading');if(l)l.remove()}
-  if(m.type==='save'&&m.client&&m.client.id){CALC.pending={id:m.client.id,client:m.client,foods:m.customFoods};setSaveState('busy');clearTimeout(CALC.saveT);CALC.saveT=setTimeout(()=>calcFlush().then(()=>setSaveState('ok')),800)}
+  if(m.type==='save'&&m.client&&m.client.id){const h0=CALC.ph[m.client.id];CALC.ph[m.client.id]=protoH(m.client);if(h0!==CALC.ph[m.client.id]&&CUR&&m.client.id===CUR.id)setTimeout(itemRefresh);CALC.pending={id:m.client.id,client:m.client,foods:m.customFoods};setSaveState('busy');clearTimeout(CALC.saveT);CALC.saveT=setTimeout(()=>calcFlush().then(()=>setSaveState('ok')),800)}
   if(m.type==='export'&&CALC.exportCb){const cb=CALC.exportCb;CALC.exportCb=null;cb(m.data)}
   if(m.type==='shop'&&m.data&&CUR&&CALC.forId===CUR.id){if(!S.planOn){toast('Primero envía el plan a la app');return}S.shopList=m.data;save();toast('🛒 Lista de la compra enviada a la app de '+(CLIENT.name||'tu cliente').split(' ')[0]);renderCoach()}
 });
@@ -1416,6 +1427,7 @@ function calcSend(){
   CALC.exportCb=d=>{
     if(!d||d.error){toast(d&&d.error||'No se ha podido exportar el plan');return}
     const prev=S.planCalc;try{dlRecord(prev,d)}catch(e){}
+    d.at=new Date().toISOString();d.ph=CALC.ph[CUR.id]||'';const it=CL.find(x=>x.id===CUR.id);if(it){it.planF=d.fecha;it.planAt=d.at}
     S.planCalc=d;S.planOn=true;S.restOn=mode==='td'&&!!d.R;save();renderCoach();
     toast(S.restOn?'Plan enviado: el cliente ve días de entreno y de descanso / fin de semana':'Plan enviado: el cliente ve el mismo plan todos los días');
   };
