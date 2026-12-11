@@ -969,3 +969,5 @@ details>summary{cursor:pointer;padding:6px 0}
 .kmac{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:12.5px;color:var(--muted);margin:-4px 0 2px}.kmac b{color:var(--y);font-size:13.5px}
 .kswitch{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}.kswitch input{width:18px;height:18px;accent-color:var(--y)}
 .kpis.kd{grid-template-columns:repeat(4,1fr);gap:6px}.kpis.kd .kpi{padding:8px 10px}.kpis.kd .kpi b{font-size:18px;white-space:nowrap}.kpis.kd .kpi small{font-size:11px}
+.cknp .ckn{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.ckn-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ckn-h .btn{margin-left:auto}.ckn p{margin:4px 0 0;font-size:13.5px;white-space:pre-wrap}
+.btn.cknon{border-color:var(--y);color:var(--y)}
