@@ -971,3 +971,6 @@ details>summary{cursor:pointer;padding:6px 0}
 .kpis.kd{grid-template-columns:repeat(4,1fr);gap:6px}.kpis.kd .kpi{padding:8px 10px}.kpis.kd .kpi b{font-size:18px;white-space:nowrap}.kpis.kd .kpi small{font-size:11px}
 .cknp .ckn{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.ckn-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ckn-h .btn{margin-left:auto}.ckn p{margin:4px 0 0;font-size:13.5px;white-space:pre-wrap}
 .btn.cknon{border-color:var(--y);color:var(--y)}
+.sotxt{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line-2);border-radius:10px}.sotxt .field{margin:0}
+.soadj{display:flex;flex-direction:column;gap:6px;width:100%;max-width:380px;padding:10px;border:1px solid var(--line-2);border-radius:10px}.soadj label{display:flex;align-items:center;gap:8px;font-size:13px}.soadj input[type=range]{flex:1;accent-color:var(--y)}
+.soprev canvas{touch-action:none;cursor:grab}
