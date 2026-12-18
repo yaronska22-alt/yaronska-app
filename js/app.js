@@ -598,7 +598,7 @@ function exCard(e1,ei,label){const e0=exView(e1);const SB=subOf(dayIdx,ei);const
 }
 const OPT_TXT='Esta sesión es opcional: hazla si esta semana tienes tiempo y energía. Si no, no pasa nada, tu progreso no depende de ella.';
 // ---- entrenos de la semana (lunes a domingo): hechos y los que quedan
-function wkTrain(){const W=volWeek(0);const R=S.routine;const optN=new Set(R.filter(d=>d.opt).map(d=>d.d));const ses={};
+function wkTrain(){const W=curWeek();const R=S.routine;const optN=new Set(R.filter(d=>d.opt).map(d=>d.d));const ses={};
   Object.values(S.hist).forEach(a=>a.forEach(h=>{if(h.date>=W.a&&h.date<=W.b&&h.sets&&h.sets.length){const k=h.date+'|'+(h.day||'');ses[k]={date:h.date,day:h.day||''}}}));
   const L=Object.values(ses);const req=L.filter(x=>!optN.has(x.day)),opt=L.filter(x=>optN.has(x.day));
   const nReq=R.filter(d=>!d.opt).length;const target=Math.max(1,+FICHA.diasSemana||nReq||1);const done=req.length;
@@ -608,7 +608,7 @@ function wkTrain(){const W=volWeek(0);const R=S.routine;const optN=new Set(R.fil
 function sesDone(d,date){const out=new Set();Object.entries(S.hist).forEach(([n,a])=>a.forEach(h=>{if(h.date===date&&h.day===d.d&&((h.sets&&h.sets.length)||h.nota))out.add(h.sub||n)}));return out}
 const wdName=dt=>new Date(dt+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});
 function wkBar(){const T=wkTrain();if(!S.routine.length||PREV_FROM)return '';
-  return `<div class="wkt ${T.left?'':'full'}"><div><span class="lbl">Entrenos de esta semana</span><b>${T.done} de ${T.target}${T.opt?` <small class="muted">+ ${T.opt} opcional</small>`:''}</b></div><div class="wkdots">${Array.from({length:T.target},(_,i)=>`<i class="${i<T.done?'on':''}"></i>`).join('')}</div><small>${T.left?`Te ${T.left===1?'queda':'quedan'} <b>${T.left}</b> entreno${T.left===1?'':'s'}`:'✅ ¡Semana completada!'}</small></div>`}
+  return `<div class="wkt ${T.left?'':'full'}"><div><span class="lbl">Entrenos de ${FICHA.ciclado?'este ciclo':'esta semana'}</span><b>${T.done} de ${T.target}${T.opt?` <small class="muted">+ ${T.opt} opcional</small>`:''}</b></div><div class="wkdots">${Array.from({length:T.target},(_,i)=>`<i class="${i<T.done?'on':''}"></i>`).join('')}</div><small>${T.left?`Te ${T.left===1?'queda':'quedan'} <b>${T.left}</b> entreno${T.left===1?'':'s'}`:(FICHA.ciclado?'✅ ¡Ciclo completado!':'✅ ¡Semana completada!')}</small></div>`}
 let trainTab='rutina';
 const trainTabs=()=>`<div class="tabs">${[['rutina','Mi rutina'],['progreso','📈 Progreso'],['volumen','📊 Volumen'],['rangos','🏅 Rangos']].map(([k,l])=>`<button type="button" class="${trainTab===k?'on':''}" onclick="trainTab='${k}';render()">${l}</button>`).join('')}</div>`;
 function vTrain(){
@@ -1241,7 +1241,7 @@ function draftNote(){const dr=S.profile&&S.profile.draft;if(!dr||!dr.v)return ''
   const days=[...new Set(ks.map(k=>+k.split('-')[1]))].map(i=>S.routine[i]?S.routine[i].d.split('·')[0].trim():'').filter(Boolean);
   return `<div class="panel" style="border-color:var(--y)"><span class="lbl">📝 Entreno apuntado sin guardar</span><p class="small" style="margin:0">Tiene ${ks.length} serie${ks.length===1?'':'s'} apuntada${ks.length===1?'':'s'} (${esc(days.join(', '))}) desde el ${fdate(dr.k)} sin pulsar «Guardar entreno». Están a salvo: si no lo guarda, la app lo guarda sola al día siguiente.</p></div>`}
 // Sesiones hechas + días de su rutina sin hacer esta semana; dentro, ejercicios hechos y sin hacer (todos se pueden pautar)
-function sesAll(){const L=sessions().map(x=>Object.assign(x,{key:x.date+'|'+x.day}));const W=volWeek(0);
+function sesAll(){const L=sessions().map(x=>Object.assign(x,{key:x.date+'|'+x.day}));const W=curWeek();
   const P=S.routine.map((d,di)=>({d,di})).filter(({d})=>!L.some(x=>x.day===d.d&&x.date>=W.a&&x.date<=W.b&&x.items.some(it=>it.h.sets&&it.h.sets.length))).map(({d,di})=>({pend:true,key:'pend|'+di,date:'',day:d.d,di,opt:!!d.opt,items:[]}));
   return {L,P,W}}
 function sesRows(se){
@@ -1260,20 +1260,21 @@ function cSes(){
   const R=sesRows(se);const nOk=R.filter(r=>r.st==='ok').length;
   let k=-1;
   return draftNote()+`${NT.length?`<div class="panel"><span class="lbl">💬 Notas del cliente · últimos 30 días</span><div class="ntlist">${NT.map(x=>`<button type="button" class="ntrow ${x.date+'|'+(x.day||'')===sesSel?'on':''}" onclick="sesSel=${esc(JSON.stringify(x.date+'|'+(x.day||'')))};renderCoach()"><small class="muted">${fd(x.date)} · ${esc(x.n)}</small><span>${esc(x.nota)}</span></button>`).join('')}</div></div>`:''}<div class="panel">
-    ${S.routine.length?`<span class="lbl">Esta semana (${fd(W.a)} – ${fd(W.b)})</span><div class="chips">${wkChips}</div>`:''}
+    ${S.routine.length?`<span class="lbl">${W.ciclo?`Este ciclo (desde el ${fd(W.a)})`:`Esta semana (${fd(W.a)} – ${fd(W.b)})`}</span><div class="chips">${wkChips}</div>`:''}
     <div class="range"><div class="field"><label for="sesS">Sesión</label><select id="sesS" onchange="sesSel=this.value;renderCoach()">
       ${P.length?`<optgroup label="🕓 Sin hacer esta semana">${P.map(x=>`<option value="${esc(x.key)}" ${x.key===sesSel?'selected':''}>🕓 ${esc(x.day)}${x.opt?' (opcional)':''} · sin hacer</option>`).join('')}</optgroup>`:''}
       ${L.length?`<optgroup label="✅ Hechas">${L.map(x=>`<option value="${esc(x.key)}" ${x.key===sesSel?'selected':''}>✅ ${fd(x.date)} · ${esc(x.day||'Entreno')} · ${x.items.length} ejercicios</option>`).join('')}</optgroup>`:''}</select></div></div>
     <div class="sesst ${se.pend?'pend':'done'}">${se.pend?`🕓 <b>${esc(se.day)}</b> · todavía no la ha hecho esta semana. Puedes pautar todos sus ejercicios igualmente.`:`✅ <b>${esc(se.day||'Entreno')}</b> · ${fd(se.date)} · <b>${nOk} de ${R.length}</b> ejercicios hechos y rellenados${R.some(r=>r.st==='no')?` · <span class="bad">${R.filter(r=>r.st==='no').length} sin hacer</span>`:''}`}</div>
     <p class="small muted" style="margin:0">Corrige lo que ha rellenado si hace falta y pauta su próximo entreno: lo verá en verde como «Pautado por Yaron». Si el ejercicio tiene series detalladas (top set, back-off…), pautas cada serie por separado.</p>
-    <div class="pmode"><button class="btn ghost sm" type="button" onclick="previewNext()">👁️ Ver su próxima semana como el cliente</button><span class="small muted">Lo que pautes lo verá:</span><div class="seg2"><button type="button" class="chip ${PAUTA_MODE==='lunes'?'on':''}" onclick="setPautaMode('lunes')">Desde el lunes ${new Date(nextMonday()+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</button><button type="button" class="chip ${PAUTA_MODE==='ya'?'on':''}" onclick="setPautaMode('ya')">En su próximo entreno</button></div></div></div>
+    <label class="prow cicl"><span>🔁 Entrena por ciclos<small>Termina la rutina cuando la termina, no el domingo. Lo que pautes no le cambia hasta que pulses «Empezar ciclo nuevo».</small></span><input class="sw" type="checkbox" ${FICHA.ciclado?'checked':''} onchange="setCiclado(this.checked)"></label>
+    <div class="pmode"><button class="btn ghost sm" type="button" onclick="previewNext()">👁️ Ver ${FICHA.ciclado?'su próximo ciclo':'su próxima semana'} como el cliente</button>${FICHA.ciclado?`<span class="small muted">Lo que pautes lo verá cuando empieces su ciclo nuevo${pendCiclo()?` · <b>${pendCiclo()} pautado${pendCiclo()>1?'s':''} esperando</b>`:''}</span><button class="btn sm" type="button" onclick="cicloNuevo()">▶️ Empezar ciclo nuevo</button>`:`<span class="small muted">Lo que pautes lo verá:</span><div class="seg2"><button type="button" class="chip ${PAUTA_MODE==='lunes'?'on':''}" onclick="setPautaMode('lunes')">Desde el lunes ${new Date(nextMonday()+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</button><button type="button" class="chip ${PAUTA_MODE==='ya'?'on':''}" onclick="setPautaMode('ya')">En su próximo entreno</button></div>`}</div></div>
   ${R.map(({n,hi,h,st,extra})=>{k++;const T=pKey(n,h);const nx=S.next[T]||{};const re=routineEx(T,h.day);const plan=re?exSets(re):[];const planH=re&&re.ant?exSets(Object.assign({},re,re.ant)):plan;const det=re&&detailed(re);const nm=esc(n).replace(/'/g,"\\'");
     const blk=re&&re.blk?`<span class="stag" style="background:var(--surface-2);color:var(--y)">${esc(blkName(re.blkT))} ${esc(re.blk)}</span>`:'';
     const tOf=(st,si)=>st.t!==undefined?st.t:(planH[st.i??si]||{}).t||'';
     return `<div class="panel"><div class="sec-h"><b style="font-size:15px">${esc(n)} ${blk}</b><span class="exst ${st}">${st==='ok'?`✅ Hecho · ${h.sets.length} series`:st==='nota'?'⚠️ Sin series · solo nota':se.pend?'🕓 Pendiente':'⚪ No hecho'}${extra?' · fuera de su rutina':''}</span></div>${h.sub?`<div class="cnote">🔄 <b>Cambio:</b> hizo este ejercicio en lugar de <b>${esc(h.sub)}</b> (máquina ocupada u otro motivo)</div>`:''}${h.nota?`<div class="cnote">💬 <b>Nota del cliente:</b> ${esc(h.nota)}</div>`:''}
     ${!h.sets.length?'':`<div class="tbl-w"><table><thead><tr><th>Serie</th><th>Tipo</th><th>Pautado</th><th>Kg</th><th>Reps</th><th>RIR real</th></tr></thead><tbody>${h.sets.map((st,si)=>{const pl=planH[st.i??si]||{};return `<tr><td>${(st.i??si)+1}</td><td>${setTag(tOf(st,si))||'<span class="muted">Normal</span>'}</td><td class="small muted">${esc([pl.reps,pl.rpe].filter(Boolean).join(' · '))}</td>${['kg','reps','rir'].map(f=>`<td><input id="sx-${k}-${si}-${f}" value="${f==='rir'&&st.fail?'Fallo':String(st[f]??'').replace('.',',')}" inputmode="decimal" ${inS} onchange="editSet('${nm}',${hi},${si},'${f}',this.value)" aria-label="${f} serie ${si+1}"></td>`).join('')}</tr>`}).join('')}</tbody></table></div>`}
     ${mejoraHTML(n,h)}
-    <span class="lbl" style="margin-top:4px">Pautar próximo entreno${nx.ts?` <span class="pfrom">✓ pautado${nx.from?' · lo ve desde el '+new Date(nx.from+'T12:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}):' · ya visible'}</span>`:''}</span>
+    <span class="lbl" style="margin-top:4px">Pautar próximo entreno${nx.ts?` <span class="pfrom">✓ pautado${nx.from===MAN?' · lo verá al empezar su ciclo nuevo':nx.from?' · lo ve desde el '+new Date(nx.from+'T12:00').toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}):' · ya visible'}</span>`:''}</span>
     ${pTargetHTML(n,h,T)}${pautaHTML(n,k,nm,plan,h,nx,re,inS)}</div>`}).join('')}`;
 }
 // ---- cuánto está mejorando en ESE ejercicio (encima de la pauta): frente a la sesión anterior, desde que empezó y su tendencia
@@ -1332,7 +1333,7 @@ function pDel(n,k,si){const R=pGrab(n,k);R.splice(si,1);PDRAFT[n]=R;renderCoach(
 // pauta visible para el cliente: si es «desde el lunes», no aparece hasta ese día
 let PREV_FROM=null;// vista previa del entrenador: ver la rutina como la verá el cliente ese día
 function nxOf(n){const x=S.next[n];if(!x)return undefined;if(view==='client'&&x.from&&(PREV_FROM||iso(new Date()))<x.from)return undefined;return x}
-function previewNext(){PREV_FROM=nextMonday();setView('client');trainTab='rutina';go('train');scrollTo(0,0)}
+function previewNext(){PREV_FROM=FICHA.ciclado?MAN:nextMonday();setView('client');trainTab='rutina';go('train');scrollTo(0,0)}
 function previewExit(){PREV_FROM=null;setView('coach');coachTab='sesiones';renderCoach()}
 const nextMonday=()=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()+((8-d.getDay())%7||7));return iso(d)};
 let PAUTA_MODE=(()=>{try{return localStorage.getItem('pautaMode')||'lunes'}catch(e){return 'lunes'}})();
@@ -1350,9 +1351,9 @@ function setNext(n,k){const g=id=>{const el=document.getElementById(id);return e
   delete PDRAFT[n];
   const K=PKEY[n]||n;if(K!==n&&S.next[n])delete S.next[n];
   if(!nota&&!sets.some(x=>x.kg||x.reps||x.int||x.nota)&&!sets.some(x=>x.t)){delete S.next[K]}
-  else S.next[K]=Object.assign({sets,nota,ts:Date.now(),fix:fx?fx.checked:true},PAUTA_MODE==='lunes'?{from:nextMonday()}:{});
+  else S.next[K]=Object.assign({sets,nota,ts:Date.now(),fix:fx?fx.checked:true},FICHA.ciclado?{from:MAN}:PAUTA_MODE==='lunes'?{from:nextMonday()}:{});
   const RE=S.next[K]&&S.next[K].fix&&routineEx(K,(S.hist[n]||[]).length?(S.hist[n][S.hist[n].length-1]||{}).day:undefined);if(RE)pautaARutina(RE,S.next[K]);
-  FICHA.pautadoAt=new Date().toISOString();save();setTimeout(itemRefresh);toast((RE?'Rutina actualizada · ':'')+(PAUTA_MODE==='lunes'?'Pautado: lo verá desde el lunes '+new Date(nextMonday()+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'Pautado para su próximo entreno'));refreshItem();renderCoach()}
+  FICHA.pautadoAt=new Date().toISOString();save();setTimeout(itemRefresh);toast((RE?'Rutina actualizada · ':'')+(FICHA.ciclado?'Pautado: lo verá cuando empieces su ciclo nuevo':PAUTA_MODE==='lunes'?'Pautado: lo verá desde el lunes '+new Date(nextMonday()+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'Pautado para su próximo entreno'));refreshItem();renderCoach()}
 // copia la pauta a su rutina; los huecos vacíos de la pauta mantienen lo que ya tenía. Si es «desde el lunes», guarda lo de antes en e.ant para que el cliente no lo vea cambiado esta semana
 function pautaARutina(e,P){const base=exSets(e);const L=base[base.length-1]||{t:'',kg:e.kg||'',reps:e.r,rpe:e.rir,rest:e.rest,nota:''};
   if(P.from&&iso(new Date())<P.from){if(!e.ant||e.ant.hasta<=iso(new Date()))e.ant={s:e.s,sets:e.sets?clone(e.sets):e.sets,kg:e.kg,r:e.r,rir:e.rir,hasta:P.from};else e.ant.hasta=P.from}else delete e.ant;
@@ -1702,6 +1703,17 @@ function volPlan(){const per={};let tot=0;const RD=S.routine.filter(d=>!d.opt);c
 function volReal(){const per={};let tot=0;S.routine.forEach(d=>d.ex.forEach(e=>{const nx=S.next[e.n];
   const c=realSets(e);if(!c)return;const k=musOf(e);
   (per[k]=per[k]||{n:0,it:[]}).n+=c;per[k].it.push({d:d.d.split('·')[0].trim()+(d.opt?' (opcional)':''),e:e.n,c,pz:!!(nx&&nx.sets&&nx.sets.length)});tot+=c}));return {per,tot}}
+// clientes «por ciclos»: su semana no termina el domingo, sino cuando Yaron empieza un ciclo nuevo a mano
+const MAN='9999-12-31';
+function curWeek(){if(!FICHA.ciclado)return volWeek(0);return {a:FICHA.cicloDesde||volWeek(0).a,b:'9999-12-30',ciclo:true}}
+const pendCiclo=()=>Object.values(S.next||{}).filter(x=>x&&x.from===MAN).length;
+function cicloNuevo(){const n=pendCiclo();if(!confirm(`¿Empezar su ciclo nuevo hoy?${n?`\n\nVerá ya lo que tienes pautado (${n} ejercicio${n>1?'s':''}).`:''}\nSu contador de entrenos vuelve a empezar.`))return;
+  Object.values(S.next||{}).forEach(x=>{if(x&&x.from===MAN)delete x.from});S.routine.forEach(d=>d.ex.forEach(e=>{if(e.ant&&e.ant.hasta===MAN)delete e.ant}));
+  FICHA.cicloDesde=iso(new Date());FICHA.pautadoAt=new Date().toISOString();save();setTimeout(itemRefresh);toast('▶️ Ciclo nuevo empezado: ya ve lo pautado');renderCoach()}
+function setCiclado(on){FICHA.ciclado=!!on;
+  if(on){if(!FICHA.cicloDesde)FICHA.cicloDesde=volWeek(0).a;const t=iso(new Date());Object.values(S.next||{}).forEach(x=>{if(x&&x.from&&x.from>t)x.from=MAN});S.routine.forEach(d=>d.ex.forEach(e=>{if(e.ant&&e.ant.hasta>t)e.ant.hasta=MAN}))}
+  else{const m=nextMonday();Object.values(S.next||{}).forEach(x=>{if(x&&x.from===MAN)x.from=m});S.routine.forEach(d=>d.ex.forEach(e=>{if(e.ant&&e.ant.hasta===MAN)e.ant.hasta=m}))}
+  save();toast(on?'🔁 Entrena por ciclos: lo que pautes no le cambia hasta que pulses «Empezar ciclo nuevo»':'Vuelve a semanas normales (de lunes a domingo)');renderCoach()}
 function volWeek(off){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*off);const e=new Date(d);e.setDate(e.getDate()+6);return {a:iso(d),b:iso(e),da:d,db:e}}
 function volDone(a,b){const per={};let tot=0,ses=new Set();
   Object.entries(S.hist).forEach(([n,H])=>{const re=routineEx(n);const m=volMuscle(n,re&&re.m);

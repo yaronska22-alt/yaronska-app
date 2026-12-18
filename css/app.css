@@ -974,3 +974,4 @@ details>summary{cursor:pointer;padding:6px 0}
 .sotxt{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line-2);border-radius:10px}.sotxt .field{margin:0}
 .soadj{display:flex;flex-direction:column;gap:6px;width:100%;max-width:380px;padding:10px;border:1px solid var(--line-2);border-radius:10px}.soadj label{display:flex;align-items:center;gap:8px;font-size:13px}.soadj input[type=range]{flex:1;accent-color:var(--y)}
 .soprev canvas{touch-action:none;cursor:grab}
+.prow.cicl{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;margin:8px 0}
