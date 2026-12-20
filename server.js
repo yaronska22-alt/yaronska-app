@@ -37,6 +37,7 @@ function resolveFile(p) {
   if (p === '/recetas' || p === '/recetas/') return path.join(ROOT, 'bonus', 'recetas.html');   // enlace público del Libro de Recetas (palabra RECETAS, sin login; fotos en bonus/recetas/)
   if (p === '/rutina' || p === '/rutina/') return path.join(ROOT, 'bonus', 'rutina.html');   // enlace público del Plan Full Body 2 Días (palabra RUTINA, sin login)
   if (p === '/kcal' || p === '/kcal/') return path.join(ROOT, 'bonus', 'kcal.html');   // enlace público de la calculadora de calorías diarias (palabra KCAL, sin login)
+  if (p === '/habito' || p === '/habito/') return path.join(ROOT, 'bonus', 'habito.html');   // enlace público del test «¿Qué hábito te está frenando?» (palabra HÁBITO, sin login)
   const f = path.join(ROOT, p);
   if (!f.startsWith(ROOT)) return null;
   if (fs.existsSync(f) && fs.statSync(f).isFile()) return f;
