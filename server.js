@@ -87,7 +87,8 @@ async function proxy(req, res, url) {
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if (ip) headers['x-forwarded-for'] = ip;
     const target = SB + url.pathname.replace(/^\/sb/, '') + url.search;
-    const r = await fetch(target, { method: req.method, headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks), redirect: 'manual' });
+    // sin datos no se manda cuerpo: un cuerpo vacío en DELETE hacía fallar el fetch y no se podía borrar nada
+    const r = await fetch(target, { method: req.method, headers, body: ['GET', 'HEAD'].includes(req.method) || !size ? undefined : Buffer.concat(chunks), redirect: 'manual' });
     const out = {};
     r.headers.forEach((v, k) => { if (!['content-encoding', 'content-length', 'transfer-encoding', 'connection', 'alt-svc', 'set-cookie'].includes(k)) out[k] = v; });
     if (out.location && out.location.startsWith(SB)) out.location = out.location.replace(SB, '/sb');
@@ -97,7 +98,7 @@ async function proxy(req, res, url) {
     res.writeHead(r.status, out);
     res.end(req.method === 'HEAD' ? undefined : buf);
   } catch (e) {
-    console.error('proxy', url.pathname, e.message);
+    console.error('proxy', req.method, url.pathname, e.message, (e.cause && (e.cause.code || e.cause.message)) || '');
     if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'No se ha podido conectar con la base de datos', message: e.message }));
   }
