@@ -88,7 +88,7 @@ const db = {
   async deleteClient(id) { ok(await sb.from('clients').delete().eq('id', id)); },
   async payments() { return ok(await sb.from('payments').select('*').order('fecha')); },
   async addPayment(row) { return ok(await sb.from('payments').insert(row).select('*').single()); },
-  async delPayment(id) { ok(await sb.from('payments').delete().eq('id', id)); },
+  async delPayment(id) { const r = ok(await sb.from('payments').delete().eq('id', id).select('id')); if (!r.length) throw new Error('el cobro no se ha encontrado. Recarga la página'); },
   // ---------- avisos (notificaciones push) ----------
   VAPID: 'BP2MWoAxzbRTx-62vOiZdJYmD1dFBEouj1n-RbSIs-od7kbvc5rx_4T_QQJdXigSznboTzxsLsabF4xgZ3Qufw4',
   async savePushSub(j, clientId) {
