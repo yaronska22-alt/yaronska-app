@@ -374,6 +374,8 @@ body.noscroll{overflow:hidden}
 .pinbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface-2);border-radius:8px;padding:10px 12px}
 @media (max-width:600px){.warmed{grid-template-columns:1fr}}
 .warmlist{display:flex;flex-direction:column;gap:8px}
+.warmbtns{display:flex;flex-wrap:wrap;gap:8px}
+.warmbtns .btn:disabled{opacity:.6;cursor:default}
 .warmed{grid-template-columns:1fr 2fr 1.2fr auto;align-items:end}
 .warmed .x{border:0;background:transparent;color:var(--bad);font-size:18px;padding-bottom:8px}
 @media (max-width:600px){.warmed{grid-template-columns:1fr}}
